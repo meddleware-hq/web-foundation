@@ -17,6 +17,9 @@ updates:
       # TypeScript majors are adopted deliberately, fleet-wide, not by a bot (D52; TypeScript 7 is the next one).
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # vite 8.4 (rolldown 1.3) renames the chunks that vite/css-delivery.ts finds by name, so no component would get its stylesheet; held at 8.3.x until the plugin is adapted (FU-0230).
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       # Minor and patch updates arrive as one pull request, merged once CI passes (D41).
       npm-minor-patch:
