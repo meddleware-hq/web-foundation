@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.49] - 2026-12-05
+
+### Fixed
+- `@meddleware/design-tokens` ^0.1.16: 0.1.48 bundled `notice.json` with a Companies House link, and every site whose build refuses an
+  external host failed on it (nothing used the link; 0.1.16 drops it).
+
 ## [0.1.48] - 2026-12-05
 
 ### Added
