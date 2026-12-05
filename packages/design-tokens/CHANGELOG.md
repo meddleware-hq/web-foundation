@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-05
+
+### Added
+- `notice.json` (export `./notice.json`, and `notice` from the `.` entry; on JSR too): the footer notice's one source. The rights marks'
+  geometry, labels and documents, the named statements, the operating company's identity (Meddleware Ltd, trading as Meddleware,
+  company no. 17599393, registered in England and Wales, its registered office) with the trading-disclosure sentence, and the contact
+  addresses. `tests/notice.test.mjs` checks its shape.
+
 ## [0.1.14] - 2026-11-27
 
 ### Changed

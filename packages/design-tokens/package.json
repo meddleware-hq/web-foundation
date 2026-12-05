@@ -1,6 +1,6 @@
 {
   "name": "@meddleware/design-tokens",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "Framework-agnostic design tokens (warm-neutral canvas, functional accents) for @meddleware UIs — CSS custom properties + JS/JSON exports.",
   "license": "0BSD",
   "repository": {
@@ -18,7 +18,8 @@
     },
     "./tokens.css": "./src/tokens.css",
     "./seasons.css": "./src/seasons.css",
-    "./tokens.json": "./src/tokens.json"
+    "./tokens.json": "./src/tokens.json",
+    "./notice.json": "./src/notice.json"
   },
   "files": [
     "src"
@@ -34,7 +35,7 @@
     "lint": "npm run lint:css",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:css": "node scripts/check-css-contract.mjs",
-    "test": "node --test tests/check-css-contract.test.mjs tests/sync-comments.test.mjs tests/sync-mirror.test.mjs tests/check-contrast.test.mjs tests/entry-import.test.mjs",
+    "test": "node --test tests/check-css-contract.test.mjs tests/sync-comments.test.mjs tests/sync-mirror.test.mjs tests/check-contrast.test.mjs tests/entry-import.test.mjs tests/notice.test.mjs",
     "check": "npm run check:versions && npm run check:sync && npm run check:contrast && npm run check:css && npm test"
   },
   "devDependencies": {

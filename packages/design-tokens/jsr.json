@@ -1,16 +1,18 @@
 {
   "$schema": "https://jsr.io/schema/config-file.v1.json",
   "name": "@meddleware/design-tokens",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "license": "0BSD",
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.json": "./src/tokens.json"
+    "./tokens.json": "./src/tokens.json",
+    "./notice.json": "./src/notice.json"
   },
   "publish": {
     "include": [
       "src/index.ts",
       "src/tokens.json",
+      "src/notice.json",
       "README.md",
       "LICENSE",
       "CHANGELOG.md",

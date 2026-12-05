@@ -45,6 +45,7 @@
  * @module
  */
 import tokens from './tokens.json' with { type: 'json' }
+import noticeData from './notice.json' with { type: 'json' }
 
 /**
  * The three supported colour-mode states.
@@ -165,6 +166,20 @@ export const status = tokens.status
  * (the `--radius-*` role aliases resolve to these).
  */
 export const radius = tokens.radius
+
+/**
+ * The footer notice data (`notice.json`): the rights marks (geometry, label, legal document), the named rights statements,
+ * the operating company's identity with its trading-disclosure sentence, and the contact addresses. `@meddleware/ui`
+ * `CopyrightLine` and the Link in Bio renderer both read it, so the notice is defined once.
+ *
+ * @example
+ * ```ts
+ * import { notice } from '@meddleware/design-tokens'
+ * notice.entity.disclosure // 'Meddleware is a trading name of Meddleware Ltd, …'
+ * notice.contacts.privacy  // 'privacy@meddleware.co.uk'
+ * ```
+ */
+export const notice = noticeData
 
 /**
  * Default export — the complete token tree.

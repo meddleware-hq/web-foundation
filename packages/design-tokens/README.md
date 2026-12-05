@@ -227,15 +227,31 @@ neutral['800']        // '#201b19'
 | `radius` | Corner radii `sm`, `md`, `lg` |
 | `ratio` | φ ratio constants |
 | `space` | Fibonacci spacing scale |
+| `notice` | The footer notice data (`notice.json`): rights marks, statements, the company's identity and trading disclosure, contact addresses |
 | `designTokens` / `default` | The complete token tree |
 | `ColorMode` | type `'light' \| 'dark' \| 'system'` |
 
 The `.` entry ships TypeScript source and imports `tokens.json` with an import attribute
 (`with { type: 'json' }`), which Node, Deno/JSR and bundlers accept. Node does not strip types under
 `node_modules`, so from npm import it through a bundler or a TS loader; `tokens.json` itself
-(`@meddleware/design-tokens/tokens.json`) imports anywhere. JSR serves only `.` and `tokens.json`
+(`@meddleware/design-tokens/tokens.json`) imports anywhere, as does `notice.json`. JSR serves only `.`, `tokens.json` and `notice.json`
 (CSS cannot be exported there) — use npm for `tokens.css` / `seasons.css`. `npm test` imports the entry
 under Node and Deno.
+
+## Footer notice data
+
+`src/notice.json` (`@meddleware/design-tokens/notice.json`, also the `notice` export) is the one source for the footer
+notice every Meddleware site shows:
+
+- `symbols`: the three rights marks (©, copyleft, Kopimi), each with its accessible label, the legal document it links
+  to, and, for the drawn marks, the SVG geometry;
+- `statements`: the named rights sentences (`all`, `none`, `jam`);
+- `entity`: the operating company (Meddleware Ltd, trading as Meddleware) and `disclosure`, the sentence the law asks a
+  company's website to show (registered name, where registered, number, registered office);
+- `contacts`: the role addresses (general, privacy, abuse, accessibility, complaints, security).
+
+`@meddleware/ui` `CopyrightLine` renders it; `link-in-bio-service` vendors the file and checks it for drift. Change a
+value here, release, and the consumers follow. `tests/notice.test.mjs` holds the shape.
 
 ## Migration note (internal)
 

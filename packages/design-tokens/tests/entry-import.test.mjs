@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process'
 
 /** The package root, found from this file. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-/** The published `.` entry. */
+/** The published `.` entry (it imports both JSON files, `tokens.json` and `notice.json`). */
 const entry = join(root, 'src', 'index.ts')
 /** The JSON the entry re-exports, to compare values against. */
 const tokens = JSON.parse(readFileSync(join(root, 'src', 'tokens.json'), 'utf8'))
@@ -30,7 +30,7 @@ console.log(JSON.stringify({ names, accent: m.semantic.light.accent, ok: m.seman
  */
 function assertExports(out) {
   const got = JSON.parse(out.trim().split('\n').pop())
-  assert.deepEqual(got.names, ['brand', 'default', 'designTokens', 'neutral', 'primary', 'radius', 'ratio', 'secondary', 'semantic', 'space', 'status'])
+  assert.deepEqual(got.names, ['brand', 'default', 'designTokens', 'neutral', 'notice', 'primary', 'radius', 'ratio', 'secondary', 'semantic', 'space', 'status'])
   assert.equal(got.accent, tokens.semantic.light.accent)
   assert.equal(got.ok, tokens.semantic.dark.ok)
   assert.equal(got.same, true)
