@@ -5,6 +5,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.48] - 2026-12-05
+
+### Added
+- `TradingDisclosure`: the trading disclosure a company's website must show, as an `<address>` of fine print ("Meddleware is a trading name
+  of Meddleware Ltd, registered in England and Wales, company no. 17599393. Registered office: 66 Paul Street, London EC2A 4NA." and a
+  contact address), from `@meddleware/design-tokens/notice.json`. Props `text` and `contact` for another operator.
+- `AppToolShell` shows it in the footer after the copyright line; its new `disclosure` prop replaces the sentence or, with `false`, removes it.
+
+### Changed
+- `CopyrightLine` takes the marks' geometry, labels and documents and the named statements from `notice.json` (the source the Link in Bio
+  renderer vendors too), and `organisationName` is optional (default: the trading name, "Meddleware").
+- `@meddleware/design-tokens` ^0.1.15 (for `notice.json`).
+
 ## [0.1.47] - 2026-11-27
 
 ### Changed

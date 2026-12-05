@@ -12,13 +12,15 @@
 // `VITE_DOCS_URL` / `VITE_DEV_URL` build values) and `false` leaves that link out (a page with no such documentation). A page that has its own
 // visible `h1` sets `:page-heading="false"`, so the shell does not add a second one. `:contained="false"` lets the page use the full
 // width (a wide console with tables); the default keeps it to the tool width. A `footer-note` slot adds a sentence of the page's own
-// to the footer, after the copyright line.
+// to the footer, after the copyright line. The footer also carries the trading disclosure (TradingDisclosure: Meddleware Ltd's registered
+// details and a contact address); `disclosure` replaces the sentence (a self-hosted operator's own) or `false` leaves it out.
 import { computed } from 'vue'
 import AppFooter from './AppFooter.vue'
 import AppHeader from './AppHeader.vue'
 import BrandMark from './BrandMark.vue'
 import ColorModeControl from './ColorModeControl.vue'
 import CopyrightLine from './CopyrightLine.vue'
+import TradingDisclosure from './TradingDisclosure.vue'
 import UiAppShell from './UiAppShell.vue'
 import { useColorMode } from '../composables/useColorMode'
 
@@ -38,8 +40,10 @@ const props = withDefaults(
     contained?: boolean
     /** The colour mode a first visit gets; a saved choice always wins. */
     defaultMode?: 'light' | 'dark' | 'system'
+    /** The trading-disclosure sentence in the footer: default Meddleware Ltd's (`notice.json`), a string for another operator, `false` for none. */
+    disclosure?: string | false
   }>(),
-  { docsUrl: undefined, devUrl: undefined, pageHeading: true, contained: true, defaultMode: 'dark' },
+  { docsUrl: undefined, devUrl: undefined, pageHeading: true, contained: true, defaultMode: 'dark', disclosure: undefined },
 )
 
 // The colour mode lives in the composable (saved only if the person asks to remember it, D134); the control below drives it.
@@ -68,7 +72,8 @@ const dev = computed(() => (props.devUrl === false ? undefined : props.devUrl ||
     <template #footer>
       <AppFooter :docs-url="docs" :dev-url="dev">
         <template #start>
-          <CopyrightLine symbol-variant="kopimi" organisation-name="Meddleware" rights-statement="jam" />
+          <CopyrightLine symbol-variant="kopimi" rights-statement="jam" />
+          <TradingDisclosure v-if="disclosure !== false" :text="disclosure || undefined" />
         </template>
         <slot name="footer-note" />
       </AppFooter>

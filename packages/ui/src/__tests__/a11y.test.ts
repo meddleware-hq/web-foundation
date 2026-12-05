@@ -23,6 +23,7 @@ HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElemen
 const opts = { rules: { region: { enabled: false } } }
 // (axe's other rules stay on, including the ones for names, roles, labels and landmarks inside a component.)
 import CopyrightLine from '../components/CopyrightLine.vue'
+import TradingDisclosure from '../components/TradingDisclosure.vue'
 import UiButton from '../components/UiButton.vue'
 import SidebarItem from '../components/SidebarItem.vue'
 import SidebarGroup from '../components/SidebarGroup.vue'
@@ -77,6 +78,10 @@ describe('accessibility (axe)', () => {
       props: { organisationName: 'Meddleware', symbolVariant: 'kopimi' },
     })
     await expectNoViolations(wrapper.html())
+  })
+
+  it('TradingDisclosure has no violations', async () => {
+    await expectNoViolations(mount(TradingDisclosure).html())
   })
 
   it('UiButton has no violations', async () => {

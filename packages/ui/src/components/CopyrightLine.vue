@@ -2,24 +2,25 @@
   <small class="copyright-line">
     <a :href="symbolIsPath ? safePath(computedSymbolHref) : safeHref(computedSymbolHref)" class="symbol-link" target="_blank" rel="noopener noreferrer"
       :aria-label="computedSymbolLabel">
-      <template v-if="symbolVariant === 'copyright'">&copy;</template>
-      <svg v-else-if="symbolVariant === 'copyleft'" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" class="symbol-mark">
-        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-        <text x="-12" y="12" transform="scale(-1,1)" text-anchor="middle" dominant-baseline="central" font-family="system-ui, sans-serif" font-size="13" fill="currentColor">C</text>
-      </svg>
-      <svg v-else viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" class="symbol-mark">
-        <path d="M12 4L22 23H2Z" fill="none" stroke="currentColor" stroke-width="1.5" />
-        <text x="12" y="18" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="11" fill="currentColor">C</text>
-      </svg>
+      <template v-if="drawn">
+        <svg :viewBox="drawn.viewBox" width="1em" height="1em" aria-hidden="true" focusable="false" class="symbol-mark">
+          <circle v-if="drawn.outline.kind === 'circle'" :cx="drawn.outline.cx" :cy="drawn.outline.cy" :r="drawn.outline.r" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path v-else :d="drawn.outline.d" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <text :x="drawn.letter.x" :y="drawn.letter.y" :transform="drawn.letter.mirror ? 'scale(-1,1)' : undefined" text-anchor="middle"
+            :dominant-baseline="drawn.letter.baseline" font-family="system-ui, sans-serif" :font-size="drawn.letter.fontSize" fill="currentColor">{{ drawn.letter.glyph }}</text>
+        </svg>
+      </template>
+      <template v-else>{{ notice.symbols.copyright.glyph }}</template>
     </a> {{ year }} {{ organisationName }}.{{ resolvedRightsStatement ? ` ${resolvedRightsStatement}` : '' }}
   </small>
 </template>
 
 <script setup lang="ts">
-// The same notice is drawn by the Link in Bio page renderer (repos/link-in-bio-service crates/core/src/render.rs, `rights_notice`),
-// with a test that pins the Kopimi path: change the marks or the wording in both (workspace docs/legal L-IP-1).
+// The marks' geometry, their labels and documents, and the named statements come from `@meddleware/design-tokens/notice.json`, the one
+// source the Link in Bio page renderer (link-in-bio-service `rights_notice`) also reads, so the two drawings cannot drift.
 import { computed } from 'vue'
 import { safeHref, safePath } from '@meddleware/web-utils'
+import notice from '@meddleware/design-tokens/notice.json'
 
 /** The named rights statements: `all` ("All rights reserved."), `none`, `jam` ("All jams preserved.") or any custom text. */
 type RightsStatementVariant = 'all' | 'none' | 'jam' | 'custom'
@@ -27,8 +28,8 @@ type RightsStatementVariant = 'all' | 'none' | 'jam' | 'custom'
 type SymbolVariant = 'copyright' | 'copyleft' | 'kopimi'
 
 const props = withDefaults(defineProps<{
-  /** The organisation named in the notice. */
-  organisationName: string
+  /** The organisation named in the notice (default: the trading name in `notice.json`, "Meddleware"). */
+  organisationName?: string
   /** The year shown (default: the current year). */
   year?: number
   /** A named statement (`all`, `none`, `jam`), `''` for none, or any custom sentence. */
@@ -45,6 +46,7 @@ const props = withDefaults(defineProps<{
   /** Optional override for the symbol link aria-label. Defaults based on symbolVariant. */
   symbolLabel?: string
 }>(), {
+  organisationName: notice.entity.tradingName,
   year: () => new Date().getFullYear(),
   rightsStatement: 'all',
   symbolVariant: 'copyright',
@@ -60,12 +62,27 @@ function symbolLink(href: string): string | undefined {
   return href.startsWith('/') ? safePath(href) : safeHref(href)
 }
 
-// The legal document each mark links to; the files are served from `legalBase`.
+// The legal document each mark links to (from `notice.json`); the files are served from `legalBase`.
 const DOCUMENT: Record<SymbolVariant, string> = {
-  kopimi: 'powr.broccoli-kopimi.pdf',
-  copyleft: 'copyleft.html',
-  copyright: 'copyright.html',
+  kopimi: notice.symbols.kopimi.document,
+  copyleft: notice.symbols.copyleft.document,
+  copyright: notice.symbols.copyright.document,
 }
+
+/** The outline of a drawn mark: the copyleft circle or the Kopimi triangle path. */
+type Outline = { kind: 'circle'; cx: number; cy: number; r: number } | { kind: 'path'; d: string }
+/** A mark drawn as SVG: its viewBox, its outline and the letter inside it (mirrored for copyleft). */
+interface DrawnMark {
+  viewBox: string
+  outline: Outline
+  letter: { glyph: string; x: number; y: number; fontSize: number; baseline: string; mirror: boolean }
+}
+
+// The geometry of a drawn mark (copyleft, Kopimi); `null` for the © sign, which is a text glyph. The JSON's `kind` is a plain
+// string to TypeScript, so the shape is asserted here; design-tokens' notice test holds the data to it.
+const drawn = computed<DrawnMark | null>(() =>
+  props.symbolVariant === 'copyright' ? null : (notice.symbols[props.symbolVariant] as DrawnMark),
+)
 
 // The link target, in order of preference: the caller's override, the document under `legalBase`, then a same-origin `/legal/` fallback, so a
 // refused URL never leaves the symbol without a destination.
@@ -81,20 +98,17 @@ const computedSymbolHref = computed(
 const symbolIsPath = computed(() => computedSymbolHref.value.startsWith('/'))
 
 // The accessible name of the symbol link: the symbol alone says nothing to a screen reader, so the label names the document.
-const computedSymbolLabel = computed(() =>
-  props.symbolLabel ||
-  (props.symbolVariant === 'kopimi' ? 'Kopimi legal notice' : props.symbolVariant === 'copyleft' ? 'Copyleft legal notice' : 'Copyright legal notice'),
-)
+const computedSymbolLabel = computed(() => props.symbolLabel || notice.symbols[props.symbolVariant].label)
 
 // The sentence after the organisation name; an empty string leaves it out, and an unknown value is shown as the caller's own text.
 const resolvedRightsStatement = computed(() => {
   if (props.rightsStatement === '') return ''
-  if (props.rightsStatement === 'none') return 'No rights reserved.'
-  if (props.rightsStatement === 'all' || !props.rightsStatement) return 'All rights reserved.'
-  if (props.rightsStatement === 'jam') return 'All jams preserved.'
+  if (props.rightsStatement === 'none') return notice.statements.none
+  if (props.rightsStatement === 'all' || !props.rightsStatement) return notice.statements.all
+  if (props.rightsStatement === 'jam') return notice.statements.jam
   return props.rightsStatement
 })
-// Template: <small> is the element for legal and rights text. The symbol is the link to the legal document (and its accessible name); the copyleft and kopimi marks are drawn inline so they follow `currentColor` and need no image request. The href is rechecked here with the matching sanitiser, because the boundary lint rule wants a helper call in the binding itself.
+// Template: <small> is the element for legal and rights text. The symbol is the link to the legal document (and its accessible name); the copyleft and kopimi marks are drawn inline from the `notice.json` geometry so they follow `currentColor` and need no image request. The href is rechecked here with the matching sanitiser, because the boundary lint rule wants a helper call in the binding itself.
 </script>
 
 <style scoped>

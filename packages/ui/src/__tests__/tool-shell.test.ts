@@ -69,6 +69,14 @@ describe('AppToolShell', () => {
   it('has the copyright line with the kopimi mark in the footer', () => {
     expect(mountShell().get('footer').text()).toContain('Meddleware')
   })
+
+  // The trading disclosure (registered name, where registered, number, office) is on every tool page by default.
+  it('shows the trading disclosure in the footer, replaceable or removable by the app', () => {
+    const address = (w: ReturnType<typeof mountShell>) => w.find('footer address')
+    expect(address(mountShell()).text()).toContain('Meddleware Ltd, registered in England and Wales, company no. 17599393')
+    expect(address(mountShell({ disclosure: 'Run by Example Co-op Ltd.' })).text()).toContain('Run by Example Co-op Ltd.')
+    expect(address(mountShell({ disclosure: false })).exists()).toBe(false)
+  })
 })
 
 // A table header without `scope` cannot be tied to its column by assistive technology: the development warning must fire for it.

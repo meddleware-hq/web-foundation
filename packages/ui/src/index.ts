@@ -37,6 +37,7 @@ export { default as UiDialog } from './components/UiDialog.vue'
 export { default as CopyableAddress } from './components/CopyableAddress.vue'
 export { default as ExplorerLink } from './components/ExplorerLink.vue'
 export { default as CopyrightLine } from './components/CopyrightLine.vue'
+export { default as TradingDisclosure } from './components/TradingDisclosure.vue'
 // Step sequences and segmented choices: a wizard or progress list, and a radio group drawn as a pill.
 export { default as UiStepper } from './components/UiStepper.vue'
 export type { StepperStep, StepStatus } from './components/UiStepper.vue'

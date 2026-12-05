@@ -4,7 +4,7 @@
 // computed colours. A new component is added here (CLAUDE.md, "Adding a component"). Not published.
 import { ref } from 'vue'
 import {
-  AppFooter, AppHeader, AppSidebar, AppTabNav, BrandMark, ColorModeControl, CopyableAddress, CopyrightLine, ExplorerLink,
+  AppFooter, AppHeader, AppSidebar, AppTabNav, BrandMark, ColorModeControl, CopyableAddress, CopyrightLine, ExplorerLink, TradingDisclosure,
   SidebarGroup, SidebarItem, StatusWidget, UiActivityFeed, UiActivityItem, UiAmount, UiAppShell, UiBadge, UiButton, UiCard,
   UiCheckField, UiCodeBlock, UiCopyButton, UiDataTable, UiDateTimeField, UiDialog, UiEmptyState, UiFieldHint, UiFormField,
   UiLiveStatus, UiMeter, UiNotice, UiPager, UiPanel, UiRoleGuide, UiSegmentedControl, UiSelect, UiSelectField, UiStatGrid, UiStatRow,
@@ -280,9 +280,9 @@ const symbol = ref('')
       </main>
     </div>
 
-    <!-- A transparent footer over the page background (the usual case), with the Kopimi notice and both documentation links. -->
+    <!-- A transparent footer over the page background (the usual case), with the Kopimi notice, the trading disclosure and both documentation links. -->
     <AppFooter variant="transparent" docs-url="https://docs.example.org" dev-url="https://dev.example.org">
-      <template #start><CopyrightLine organisation-name="Meddleware" symbol-variant="kopimi" /></template>
+      <template #start><CopyrightLine symbol-variant="kopimi" /><TradingDisclosure /></template>
     </AppFooter>
   </template>
 </template>

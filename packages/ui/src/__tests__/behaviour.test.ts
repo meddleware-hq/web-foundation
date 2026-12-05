@@ -8,6 +8,8 @@ import { installDialogShim } from './dialog-shim'
 import AppTabNav from '../components/AppTabNav.vue'
 import UiDialog from '../components/UiDialog.vue'
 import CopyrightLine from '../components/CopyrightLine.vue'
+import TradingDisclosure from '../components/TradingDisclosure.vue'
+import notice from '@meddleware/design-tokens/notice.json'
 
 beforeAll(installDialogShim)
 
@@ -150,5 +152,36 @@ describe('CopyrightLine text', () => {
 
   it('has no trailing separator when there is no statement', () => {
     expect(text({ rightsStatement: '' }).endsWith('Org.')).toBe(true)
+  })
+
+  it('names the trading name from notice.json when no organisation is given', () => {
+    expect(mount(CopyrightLine, { props: { year: 2026 } }).text()).toContain('2026 Meddleware. All rights reserved.')
+  })
+
+  // The drawn marks take their geometry from notice.json, the source the Link in Bio renderer shares.
+  it('draws the Kopimi and copyleft marks from the notice.json geometry', () => {
+    const kopimi = mount(CopyrightLine, { props: { symbolVariant: 'kopimi' } })
+    expect(kopimi.get('path').attributes('d')).toBe(notice.symbols.kopimi.outline.d)
+    expect(kopimi.get('a').attributes('aria-label')).toBe(notice.symbols.kopimi.label)
+    const copyleft = mount(CopyrightLine, { props: { symbolVariant: 'copyleft' } })
+    expect(copyleft.get('circle').attributes('r')).toBe(String(notice.symbols.copyleft.outline.r))
+    expect(copyleft.get('text').attributes('transform')).toBe('scale(-1,1)')
+    expect(mount(CopyrightLine).get('a').text()).toBe('©')
+  })
+})
+
+// The trading disclosure: the registered particulars and a contact address, from notice.json unless the caller replaces them.
+describe('TradingDisclosure', () => {
+  it('shows the registered name, where registered, the number, the office and the contact address', () => {
+    const line = mount(TradingDisclosure).get('address').text()
+    for (const part of ['Meddleware is a trading name of Meddleware Ltd', 'England and Wales', '17599393', '66 Paul Street, London EC2A 4NA']) {
+      expect(line).toContain(part)
+    }
+    expect(line.endsWith('Contact: hello@meddleware.co.uk')).toBe(true)
+  })
+
+  it('takes another operator\'s sentence, and leaves the contact out when it is empty', () => {
+    const line = mount(TradingDisclosure, { props: { text: 'Run by Example Ltd.', contact: '' } }).text()
+    expect(line).toBe('Run by Example Ltd.')
   })
 })
