@@ -24,6 +24,14 @@ test('mounts without an uncaught error and has its landmarks', async ({ page }) 
   expect(errors).toEqual([])
 })
 
+// Every page's footer carries the trading disclosure (the registered name, where registered, the number and the office) as an address.
+test('the footer carries the trading disclosure', async ({ page }) => {
+  await offline(page)
+  await page.goto('/guide')
+  const disclosure = page.getByRole('contentinfo').locator('address')
+  await expect(disclosure).toContainText('Meddleware is a trading name of Meddleware Ltd, registered in England and Wales, company no. 17599393.')
+})
+
 // A footer link on a page with a sidebar must not lie under it (the sidebar is fixed and as tall as the viewport from 60rem). The keyboard
 // pass caps its walk, and VitePress pages have many links before the footer, so this asks the question directly, at the widths that matter.
 for (const width of [1024, 1280, 1920]) {
