@@ -1,6 +1,6 @@
 {
   "name": "@meddleware/design-tokens",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Framework-agnostic design tokens (warm-neutral canvas, functional accents) for @meddleware UIs — CSS custom properties + JS/JSON exports.",
   "license": "0BSD",
   "repository": {

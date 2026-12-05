@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.16] - 2026-12-05
+
+### Removed
+- `notice.json` `entity.registerUrl`: the sites bundle the file into their pages, and their builds refuse any external host, so the Companies
+  House link failed them (nothing read it). A test now holds the file to no web address at all.
+
 ## [0.1.15] - 2026-12-05
 
 ### Added

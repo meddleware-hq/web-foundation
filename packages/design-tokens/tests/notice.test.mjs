@@ -51,15 +51,19 @@ test('statements: the three named sentences end with a full stop', () => {
 
 test('entity: the disclosure sentence carries every required particular', () => {
   const e = notice.entity
-  exactKeys(e, ['tradingName', 'name', 'form', 'registeredIn', 'number', 'office', 'registerUrl', 'disclosure'], 'entity')
+  exactKeys(e, ['tradingName', 'name', 'form', 'registeredIn', 'number', 'office', 'disclosure'], 'entity')
   // The registered name is written "Ltd", never "Limited" (the name on the register is MEDDLEWARE LTD).
   assert.match(e.name, / Ltd$/)
   assert.match(e.number, /^\d{8}$/)
-  assert.ok(e.registerUrl.endsWith(`/company/${e.number}`))
   // The trading disclosure must name the registered name, the part of the UK, the number and the office.
   for (const part of [e.tradingName, e.name, e.registeredIn, e.number, e.office]) {
     assert.ok(e.disclosure.includes(part), `disclosure names "${part}"`)
   }
+})
+
+// The sites bundle this file into their pages, and their builds refuse any external host (no third-party loads), so it must hold none.
+test('names no web address', () => {
+  assert.doesNotMatch(readFileSync(join(root, 'src', 'notice.json'), 'utf8'), /https?:\/\//)
 })
 
 test('contacts: role addresses on the company domain', () => {
