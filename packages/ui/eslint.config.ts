@@ -4,6 +4,7 @@ import { vueApp } from '@meddleware/frontend-config/eslint'
 // boundary, which ui has no business crossing).
 export default vueApp({
   name: 'ui',
+  docs: true,
   sui: true,
   extra: [
     {
