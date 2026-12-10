@@ -9,10 +9,11 @@ This page lists what the project speaks today, what is planned, what was conside
 - WCAG 2.2 AA and AAA contrast across every theme and season (the gallery's e2e)
 - Native HTML elements, no ARIA where HTML has the element
 - The Popover API and :has() with a no-script fallback (UiRoleGuide, UiFieldHint)
+- UiExportButton: a labelled JSON or CSV download that builds nothing before the press and stores and sends nothing (in the next release)
 
 ## Planned
 
-- An export button (JSON or CSV download) for portability, used by every tool that holds a person's data
+- The export button used by every tool that holds a person's data, with a published schema per format
 
 ## Considered, not applicable
 
