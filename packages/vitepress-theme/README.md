@@ -49,7 +49,7 @@ its `package.json`); they read that directory, never this package's.
 
 | Bin | What it does |
 | --- | --- |
-| `mw-gen-llms-full <site-url> "<title>"` | writes `dist/llms-full.txt` (llmstxt.org): every published page's Markdown in one file; audit, `public/`, `.vitepress/` and generated `api`/`wire-api` pages are left out. Run after `vitepress build` |
+| `mw-gen-llms-full <site-url> "<title>"` | writes `dist/llms-full.txt` (llmstxt.org): every published page's Markdown in one file (`<site-url>` is `https:`, with no user name, password, query or fragment); audit, `public/`, `.vitepress/` and generated `api`/`wire-api` pages are left out. Run after `vitepress build` |
 | `mw-check-dist-no-audit [distDir]` | exits 1 when the built site (`dist` by default) contains an audit page. `findAuditPages` is exported as `@meddleware/vitepress-theme/check-dist-no-audit` |
 | `mw-gen-onchain` | imports the canonical on-chain docs of the Move packages (`access-gate-sui`, `sealed-storage-sui`, `token-issuance-template-sui`) into `docs/<outBase>` and writes `docs/.vitepress/generated/onchain-sidebar.json`. Reads the installed packages, or `ONCHAIN_DOCS_ROOT=<dir>` (sibling checkouts). A missing package writes a placeholder and still exits 0; a missing or malformed configuration exits 1 |
 | `mw-check-onchain-ids` | exits 1 when a hand-written page carries a 32-byte `0x…` id that is not a current testnet id of `@meddleware/access-gate-client` / `@meddleware/sealed-storage-client` (or an allow-listed one), or a reference page lacks a required id. Fails closed: unreadable clients or configuration fail the check. Needs `typescript` (the site has it; else this package's) |
@@ -65,12 +65,12 @@ its `package.json`); they read that directory, never this package's.
     "check:onchain-ids": "mw-check-onchain-ids",
     "build": "npm run gen:onchain && npm run check:onchain-ids && vitepress build docs && mw-gen-llms-full https://docs.meddleware.co.uk \"Meddleware documentation\" && mw-check-dist-no-audit"
   },
-  "devDependencies": { "@meddleware/vitepress-theme": "^0.0.3" },
+  "dependencies": { "@meddleware/vitepress-theme": "^0.0.10" },
   "meddleware": {
     "site": {
       "id": "docs", // this site's id in the manifests' `sites` lists
       "outBase": "blockchain/sui/onchain", // under docs/; also the tree mw-check-onchain-ids does not scan
-      "otherSite": { "id": "dev", "origin": "https://meddleware.dev", "base": "sui/onchain" } // where pages this site leaves out are linked
+      "otherSite": { "id": "dev", "origin": "https://meddleware.dev", "base": "sui/onchain" } // where pages this site leaves out are linked; origin: https, host and port only (no credential, path or query)
     },
     "onchainIds": {
       "required": { "blockchain/sui/access-gate/reference.md": ["accessGate.originalId", "accessGate.platformConfigId"] }, // page under docs/ -> ids it must show
@@ -97,12 +97,12 @@ on every push:
 npm ci                          # install exactly the lockfile
 npm run type-check              # vue-tsc over the JavaScript (checkJs), the TypeScript and the layout
 npm run lint                    # stylelint, eslint + vuejs-a11y, html-validate
-npm test                        # 79 tests: the config, the four site-script bins through a symlink, the landmark edits against the installed VitePress
+npm test                        # the config, the four site-script bins through a symlink, the landmark edits against the installed VitePress
 npm run build                   # dist/config.d.ts
 npx --no-install mw-audit-gate  # the dependency gate
 npx playwright install chromium
 npm run test:e2e                # builds the fixture site in docs/ and runs axe (WCAG 2.2 AA and AAA) over it in every colour mode × season
-                                # (34 tests on Chromium; E2E_BROWSERS=all for the five browser projects)
+                                # (Chromium by default; E2E_BROWSERS=all for the five browser projects)
 npm run shots                   # the screenshot matrix, for looking
 ```
 

@@ -50,6 +50,38 @@ describe('readSiteConfig', () => {
     }
   })
 
+  // The origin is joined into links in the generated pages, so anything that can carry a credential is refused; and the message names the key
+  // and never repeats the value (CONF lens: a rejected address may be exactly the one holding the credential).
+  it.each([
+    'https://user:hunter2@meddleware.dev',
+    'https://meddleware.dev?key=hunter2',
+    'https://meddleware.dev#hunter2',
+    'https://meddleware.dev/hunter2',
+    'https://meddleware.dev/',
+    'http://meddleware.dev',
+    'not an address hunter2',
+  ])('refuses the origin %j without repeating it', (origin) => {
+    const bad = clone(docsSite)
+    bad.site.otherSite.origin = origin
+    let message = ''
+    try {
+      readSiteConfig(make(bad).root)
+    } catch (err) {
+      message = (err as Error).message
+    }
+    expect(message).toContain('"meddleware.site.otherSite.origin" must be an https origin')
+    expect(message).not.toContain('hunter2')
+    expect(message).not.toContain('meddleware.dev')
+  })
+
+  it('accepts an https origin with a port, and plain http only for loopback', () => {
+    for (const origin of ['https://docs.example.test:8443', 'http://localhost:5173', 'http://127.0.0.1:8080']) {
+      const good = clone(docsSite)
+      good.site.otherSite.origin = origin
+      expect(readSiteConfig(make(good).root).otherSite.origin).toBe(origin)
+    }
+  })
+
   it('fails when package.json is missing or not an object', () => {
     site = new TempSite()
     site.write('package.json', '[]')

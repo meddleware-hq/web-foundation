@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { isEntryPoint } from '../entry-point.js'
+import { parseWebAddress } from '../site-config.js'
 
 /**
  * Whether a page is left out of llms-full.txt: the audit, VitePress's own files, static assets, and generated API reference pages.
@@ -37,6 +38,8 @@ function walk(dir) {
  * @returns {{ pages: string[], file: string }} the page paths included (under `docs/`) and the file written
  */
 export function generateLlmsFull({ siteUrl, title, root = process.cwd() }) {
+  // The address is written into every `Source:` line of a published file, so it is checked before anything is read or written (CONF lens).
+  parseWebAddress(siteUrl, '<site-url>', { bare: false })
   const docs = join(root, 'docs')
   const dist = join(root, 'dist')
   const pages = walk(docs)

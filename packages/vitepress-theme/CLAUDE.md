@@ -73,7 +73,7 @@ Every file has a header and every declaration a TSDoc comment (private declarati
 
 - The audit: [`docs/audit/vitepress-theme-audit.md`](docs/audit/vitepress-theme-audit.md).
 - How to propose a change: [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- Consumers: `docs-site` and `dev-site` (`^0.0.7`); release them after this package.
+- Consumers: `docs-site` and `dev-site` (ranges are in their own `package.json`); release them after this package.
 
 ## Interoperability
 

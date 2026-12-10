@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-10
+
+### Fixed
+
+- Spelling (D117, FU-0064): The package `author` reads `Meddleware` (it read `MeddleWare`).
+- `meddleware.site.otherSite.origin` (read by `mw-gen-onchain`) must be an `https:` origin (plain `http:` only for `localhost`, `127.0.0.1` and `[::1]`) with no user
+  name, password, path, query or fragment, and a rejected value is no longer repeated in the message, which names the key. Before, the pattern accepted a user name,
+  password or query, which would have been written into the generated pages' links, and the message printed the whole value.
+- `mw-gen-llms-full` checks its `<site-url>` before it writes anything: `https:` (or loopback `http:`), no user name, password, query or fragment, and a refusal names
+  the argument, not the value. Before, any text was written into every `Source:` line of the published file.
+
 ## [0.0.10] - 2026-12-05
 
 ### Added

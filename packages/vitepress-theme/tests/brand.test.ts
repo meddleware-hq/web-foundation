@@ -43,6 +43,17 @@ describe('the brand icons of a site', () => {
     expect((c.vite?.plugins as { name?: string }[]).some((p) => p.name === 'meddleware:brand-icons')).toBe(true)
   })
 
+  // The file names are written three times (BRAND_FILES, the manifest's icons, the head links); one set means no icon the build does not copy (CONF lens, single source).
+  it('names only files of the set in the manifest icons and the head links', () => {
+    const names = Object.keys(BRAND_FILES)
+    for (const icon of JSON.parse(manifest('T')).icons as { src: string }[]) expect(names).toContain(icon.src.slice(1))
+    for (const entry of brandHead) {
+      const href = (entry[1] as { href: string }).href
+      // The manifest link is the one entry that is not an icon: the build writes it beside the set.
+      if (href !== '/site.webmanifest') expect(names).toContain(href.slice(1))
+    }
+  })
+
   it('serves the set in development and leaves other requests alone', () => {
     const use = vi.fn()
     ;(brandDev('T') as unknown as { configureServer: (s: unknown) => void }).configureServer({ middlewares: { use } })

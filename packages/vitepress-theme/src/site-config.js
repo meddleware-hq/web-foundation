@@ -40,6 +40,38 @@ function text(value, path) {
   return value
 }
 
+/** Host names that may be reached over plain `http:` (a local preview of the other site); every other address must be `https:`. */
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/**
+ * A web address a site publishes under or links to: `https:` (plain `http:` only for loopback), with no user name, password, query or
+ * fragment, none of which a public address needs and any of which can carry a credential into the generated pages. A rejected value is
+ * never repeated (the message names `label`, the key or argument that held it), because a bad address may be exactly the one with a
+ * credential in it (CONF lens, "never echoed").
+ * @param {string} value the configured address
+ * @param {string} label what to call it in the message, e.g. `package.json "meddleware.site.otherSite.origin"`
+ * @param {{ bare: boolean }} shape `bare`: an origin only (scheme, host, port), written exactly as `URL.origin` writes it; otherwise a path is allowed
+ * @returns {URL} the parsed address
+ */
+export function parseWebAddress(value, label, { bare }) {
+  const rule = bare
+    ? 'an https origin: scheme, host and port only, in the form `https://host` (lower-case host, no default port, no trailing slash)'
+    : 'an https address'
+  const message = `${label} must be ${rule}, with no user name, password, query or fragment`
+  /** @type {URL} */
+  let url
+  try {
+    url = new URL(value)
+  } catch {
+    throw new Error(message)
+  }
+  const plain = url.protocol === 'http:' && LOOPBACK.has(url.hostname)
+  if (url.protocol !== 'https:' && !plain) throw new Error(message)
+  if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') throw new Error(message)
+  if (bare && value !== url.origin) throw new Error(message)
+  return url
+}
+
 /**
  * A relative, forward-slash path under `docs/` that cannot leave it.
  * @param {unknown} value
@@ -90,7 +122,8 @@ export function readSiteConfig(root) {
   const site = object(readMeddlewareConfig(root).site, 'meddleware.site')
   const other = object(site.otherSite, 'meddleware.site.otherSite')
   const origin = text(other.origin, 'meddleware.site.otherSite.origin')
-  if (!/^https?:\/\/[^/\s]+$/.test(origin)) throw new Error(`package.json "meddleware.site.otherSite.origin" must be an origin without a path (got "${origin}")`)
+  // The origin is joined with a path into links in the generated pages: a credential, query or path in it would be published with them.
+  parseWebAddress(origin, 'package.json "meddleware.site.otherSite.origin"', { bare: true })
   return {
     id: text(site.id, 'meddleware.site.id'),
     outBase: relativePath(site.outBase, 'meddleware.site.outBase'),

@@ -2,7 +2,7 @@
 
 ## Scope
 
-This policy covers `@meddleware/vitepress-theme`: the VitePress theme and site config for MeddleWare documentation sites. It runs at
+This policy covers `@meddleware/vitepress-theme`: the VitePress theme and site config for Meddleware documentation sites. It runs at
 build time (the config, and a Vite plugin that edits two components of VitePress's default theme as they compile) and in the browser
 (the theme's components and CSS). It makes no network requests of its own and handles no user data.
 

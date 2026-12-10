@@ -3,14 +3,17 @@
 **Classification:** Internal security review (first-pass baseline; awaiting external review)
 **Project:** repos/vitepress-theme (`@meddleware/vitepress-theme`) — the VitePress theme and shared site config for docs-site and dev-site: the default theme mapped onto the design tokens (colour mode, seasons, AAA contrast), a layout with the Meddleware footer, `baseConfig`, and exact-match landmark fixes applied to two default-theme components.
 **Project type:** VitePress theme (Vue layout component + CSS + a Node-loaded config and a Vite plugin) — published as source plus one built `.d.ts`
-**Template:** AUDIT_TEMPLATE.md (2026-11-01) + AUDIT_TEMPLATE_TS.md (2026-11-01) + AUDIT_TEMPLATE_VUE.md (2026-11-01, library rows; the hosting-header rows belong to the consuming sites) + AUDIT_TEMPLATE_SITE.md (2026-09-30, config rows: drafts exclusion, inline scripts) + AUDIT_TEMPLATE_A11Y.md (2026-11-01). Not triggered: `AUDIT_TEMPLATE_SUI_CLIENT.md` (no chain code; the footer links nowhere on-chain), `AUDIT_TEMPLATE_IMG.md` (no image — the sites that use it build one), `AUDIT_TEMPLATE_WALRUS.md`.
-**Added 2026-11-21 (Part B documentation pass):** `AUDIT_TEMPLATE_DOCS.md` (2026-11-20); `AUDIT_TEMPLATE_RFC.md` (2026-11-19), partial: the config shapes, `llms-full.txt`, the web manifest and favicon set, and the HTML and CSS the theme produces; `AUDIT_TEMPLATE_IOP.md` (2026-11-19), partial: public API and versioning; `AUDIT_TEMPLATE_PRIV.md` (2026-11-20), partial: what the theme stores or requests in a visitor's browser (nothing; it removes an old storage key).
+**Template:** AUDIT_TEMPLATE.md (2026-11-01) + AUDIT_TEMPLATE_TS.md (2026-11-01) + AUDIT_TEMPLATE_VUE.md (2026-11-01, library rows; the hosting-header rows belong to the consuming sites) + AUDIT_TEMPLATE_SITE.md (2026-09-30, config rows: drafts exclusion, inline scripts) + AUDIT_TEMPLATE_A11Y.md (2026-11-01).
+Added 2026-11-21 (Part B documentation pass): AUDIT_TEMPLATE_DOCS.md (2026-11-20); AUDIT_TEMPLATE_RFC.md (2026-11-19), partial: the config shapes, `llms-full.txt`, the web manifest and favicon set, and the HTML and CSS the theme produces; AUDIT_TEMPLATE_IOP.md (2026-11-19), partial: public API and versioning; AUDIT_TEMPLATE_PRIV.md (2026-11-20), partial: what the theme stores or requests in a visitor's browser (nothing; it removes an old storage key).
+Added 2026-12-10: AUDIT_TEMPLATE_CONF.md (2026-11-26), full (the config options, the `"meddleware"` section, the bins' arguments and the one environment variable); the DOCS lens re-checked the same day (B.DOCS-1 to B.DOCS-3, F13, F14). The 2026-11-21 line was bold, which ended the Template line for the lens-date checker before it reached these citations; they are now plain text.
+Not triggered: `AUDIT_TEMPLATE_SUI_CLIENT.md` (no chain code; the footer links nowhere on-chain), `AUDIT_TEMPLATE_IMG.md` (no image — the sites that use it build one), `AUDIT_TEMPLATE_WALRUS.md`.
 **Deployment status:** *(Current, 2026-11-21: npm **`0.0.7` is `latest`** (tag `v0.0.7` → `ebefa03`, released 2026-11-20); one documentation commit since the tag, nothing under `src/`. Consumers (dependencies, `^0.0.7`): docs-site and dev-site. 21 files, 78 kB unpacked (`npm pack --dry-run`). Dependabot group #8 (nine updates) is open with every check green, the five browser jobs included. The two statements below are history.)* *(Earlier, 2026-11-05: `0.0.2` is released to npm with provenance (CI green, trusted publishing); consumers take it through their own 2026-11-05 releases. The text below is the earlier history, kept as written.)* npm `@meddleware/vitepress-theme` 0.0.1 (released 2026-10-31, tag `v0.0.1`, publish green, provenance on the registry — checked 2026-11-01); 0.0.2 released 2026-11-05 (F1, F2, VitePress alpha.21). Placeholder versions `0.0.0-rename.0` / `0.0.0-stage` exist (F6). Consumers (`^0.0.1`, exact on 0.0.x): docs-site, dev-site. Not an image, not deployed itself; its output is part of the docs. and dev. images.
-**Review date:** 2026-11-01; Part B documentation pass 2026-11-21 (DOCS, RFC, IOP and PRIV lenses first applied)
+**Review date:** 2026-11-01; Part B documentation pass 2026-11-21 (DOCS, RFC, IOP and PRIV lenses first applied); CONF lens first applied and DOCS re-checked 2026-12-10
 **Reviewer:** Internal review
 **Severity ceiling:** Low — build-time code in two sites' builds and static presentation in the browser; it handles no user data, makes no request and holds no key. The realistic harms are a theme regression that makes the documentation sites harder to use, or a compromised release running in two site builds.
 **Status:** first-pass baseline 2026-11-01 (0.0.2 released 2026-11-05). 8 findings (2 Positive): 2 RESOLVED in source, 1 MITIGATED, 2 ADJUDICATED, 1 DEFERRED (maintainer-only).
 Documentation pass 2026-11-21 (0.0.7 current): F9 (added later) and F10 are RESOLVED. Totals: F1 to F10, of which F5 and F7 are Positive: 8 dispositioned findings: 4 RESOLVED (F1, F2, F9, F10), 1 MITIGATED (F3), 2 ADJUDICATED (F4, F8), 1 DEFERRED (F6).
+CONF lens and DOCS re-check 2026-12-10 (0.0.10 current, unreleased changes on `main`): F11 to F13 found and RESOLVED (unreleased), F14 DEFERRED (FU-0211), F15 ADJUDICATED. Totals: F1 to F15, of which F5 and F7 are Positive: 13 dispositioned findings: 7 RESOLVED (F1, F2, F9, F10, F11, F12, F13), 1 MITIGATED (F3), 3 ADJUDICATED (F4, F8, F15), 2 DEFERRED (F6, F14).
 
 **Front matter (DOCS, RFC, IOP and PRIV lenses, added 2026-11-21):**
 
@@ -18,7 +21,7 @@ Documentation pass 2026-11-21 (0.0.7 current): F9 (added later) and F10 are RESO
 | --- | --- |
 | Documentation status | ledger (workspace `docs/audit/DOCS_LEDGER.tsv`): 54 tracked files, 51 done (47 measured against the thresholds), 3 excluded (the lockfile, `LICENSE`, the generated `INTEROP.md`), 0 pending, 0 fu (2026-11-21 pass) |
 | Required documents | README, CHANGELOG, SECURITY, CONTRIBUTING (added 2026-11-21), LICENSE (0BSD), CLAUDE.md, AGENTS.md (added 2026-11-21): all present |
-| Doc lints | `check-docs.mjs` (workspace) is the gate. The shared `eslint-plugin-jsdoc` fragment is switched on here after the Phase 5 release of `@meddleware/frontend-config` |
+| Doc lints | `check-docs.mjs` (workspace) is the only gate. The shared `eslint-plugin-jsdoc` fragment (`vueApp({ docs: true })`) is not on here (corrected 2026-12-10, F14, FU-0211); it would cover only the `.vue` and `.ts` files |
 | Standards spoken | VitePress configuration and theme API — implements the theme and the shared config; HTML (landmarks: `<main>`, one `contentinfo`) — implements the edits; CSS custom properties and `color-mix()` — implements `theme.css`; WCAG 2.2 AA and AAA — implements, proven by the fixture sweeps; llms.txt convention (`llms-full.txt`) — implements; Web App Manifest (W3C) — implements the manifest; JSON (RFC 8259) for the `"meddleware"` section — consumes; SPDX `0BSD`, Sigstore / SLSA — as the other packages |
 | Deviations | none |
 | Drafts relied on | llms.txt (an informal convention, llmstxt.org, not a standard): used for an optional file; nothing depends on it |
@@ -26,6 +29,9 @@ Documentation pass 2026-11-21 (0.0.7 current): F9 (added later) and F10 are RESO
 | Personal data | none |
 | Browser storage | none written; the theme removes the old `vitepress-theme-appearance` key (STORAGE_LEDGER B12) |
 | Requests to other hosts | none (no web font, no script, no analytics; the fixture's browser tests refuse every non-local request) |
+| Configuration surface (CONF, added 2026-12-10) | no environment file and no secret store. Values come from: the options of `baseConfig` (`configUrl`, `title`, `description`, `nav`, `sidebar`, `appearance`, `head`, `footerLinks`, `extra`; `src/config.js`), the `"meddleware"` section of the consuming site's `package.json` (`src/site-config.js`, the one reader), the bins' arguments (`<site-url>`, `"<site title>"`, `[distDir]`) and one environment variable, `ONCHAIN_DOCS_ROOT` (`src/bin/gen-onchain.js`, with the `docsRootOverride` option over it). The design colours come from `@meddleware/design-tokens` `tokens.json`, never a copy. |
+| Values that can carry a credential (CONF) | `meddleware.site.otherSite.origin` (joined into links in generated pages) and the `<site-url>` argument of `mw-gen-llms-full` (written into every `Source:` line of a published file). A user name, password, query or fragment is refused in both and the refusal never repeats the value (F11, F12). `footerLinks` and `head` are the site author's own public links. Nothing else is a URL; `ONCHAIN_DOCS_ROOT` is a directory path. |
+| Echo check (CONF) | `tests/site-config.test.ts`, "refuses the origin … without repeating it" (seven bad forms, each with `hunter2` and the host in it; the message must contain neither) and `tests/gen-llms-full.test.ts`, "refuses the address … without repeating it, and writes nothing" (six forms) |
 
 ---
 
@@ -35,7 +41,7 @@ The theme replaces two byte-identical copies in docs-site and dev-site. Its job 
 
 Two parts need care and both are handled with loud failure rather than silence: the **landmark patches** rewrite two default-theme components while Vite compiles them (each edit throws naming the file unless its text occurs exactly once, and a test runs them against the installed VitePress), and the **exact VitePress pin** (an alpha) that makes the first one safe. VitePress 2.0.0-alpha.21 was tried on this pass — landmark tests, build and the full sweep pass unchanged — and is adopted in 0.0.2.
 
-The review found the fixture's accessibility gate narrower than the apps' (axe only; no reflow, text-size, forced-colours, reduced-motion or keyboard checks), `SECURITY.md` missing from the tarball, and — once the shared keyboard walk was made reliable — the footer lying under VitePress's fixed sidebar on every page that has one (F9); all are fixed in 0.0.2. The theme itself passes the full shared sweep in the five CI browser projects with the CI font (105 tests per run before the change; 34 per browser project after it).
+The review found the fixture's accessibility gate narrower than the apps' (axe only; no reflow, text-size, forced-colours, reduced-motion or keyboard checks), `SECURITY.md` missing from the tarball, and — once the shared keyboard walk was made reliable — the footer lying under VitePress's fixed sidebar on every page that has one (F9); all are fixed in 0.0.2. The 2026-12-10 CONF pass found that the two addresses the bins turn into published links (the other site's origin and the `llms-full.txt` address) accepted a user name, password or query and, for the origin, printed a refused value whole; both are now checked and never repeated (F11, F12). The theme itself passes the full shared sweep in the five CI browser projects with the CI font (105 tests per run before the change; 34 per browser project after it).
 
 ## Threat model / trust boundaries
 
@@ -104,7 +110,7 @@ Environment and commands (2026-11-01): `npm ci`; `npm ls --all`; audit gate (0);
 **Evidence:** no hex, `rgb()` or `hsl()` in `theme.css` (grep, stylelint); tones follow the ui tint rules (tone as border, body-colour text on `--lift`); the syntax themes are the GitHub high-contrast pair with comments recoloured to `muted`; 105 tests passed on Chromium, Firefox, WebKit and the two mobile projects with the DejaVu fallback font, then 34 tests per project on all five (alpha.21, after F9).
 
 ### F6 — Placeholder npm versions
-**Severity:** Info   **Disposition:** DEFERRED
+**Severity:** Info   **Disposition:** DEFERRED (FU-0008)
 **Where:** npm — `0.0.0-rename.0`, `0.0.0-stage`.
 **Remediation / evidence:** deprecate them (credentialed npm action): `OPERATOR_TASKS.md`, npm housekeeping item 3, with the exact command and the list of all eighteen packages. Cosmetic; not a mainnet gate.
 
@@ -145,6 +151,41 @@ say that the layout must stay single-root; (3) there was no `AGENTS.md` or `CONT
 **Impact:** none on the code. The audit under-described what is published and tested.
 **Remediation / evidence:** the facts above are checked against npm and the consumers' manifests; the README and CLAUDE.md have the commands; the missing documents are added; CI runs `npx --no-install mw-audit-gate` and
 the copy is removed (FU-0196).
+
+### F11 — The other site's origin could carry a credential, and a rejection repeated it
+**Severity:** Low   **Disposition:** RESOLVED (2026-12-10, unreleased)
+**Where:** `src/site-config.js::readSiteConfig` (`meddleware.site.otherSite.origin`); consumed by `rewriteLinks` in `src/bin/gen-onchain.js`.
+**Issue:** found by the first application of the CONF lens (*Validated early*, *Never echoed*). The check was `/^https?:\/\/[^/\s]+$/`: it accepted `https://user:pass@host`, `https://host?key=1` and `https://host#x` (none contains a `/` after the scheme), allowed plain `http:` for any host, and a refusal printed `(got "<the whole value>")`. The origin is joined with a path into the links of every imported on-chain page, so a credential in it would have been published in the page.
+**Impact:** none today (both sites carry `https://meddleware.dev` and `https://docs.meddleware.co.uk`); the next site author who pasted a preview address with a token would have published it, or seen it in a build log on the first typo.
+**Remediation / evidence:** a new `parseWebAddress` in `site-config.js` parses with `URL` and accepts only `https:` (plain `http:` for `localhost`, `127.0.0.1` and `[::1]` only), refuses a user name, password, query or fragment, and for an origin requires the exact `URL.origin` form (no path, no trailing slash, lower-case host, no default port); its message names the key and repeats nothing. `tests/site-config.test.ts`: seven bad forms (user name and password, query, fragment, path, trailing slash, `http:` host, not an address) each assert the message names the key and contains neither `hunter2` nor the host; three accepted forms (an https origin with a port, two loopback `http:`). Ships in the next patch (CHANGELOG `Unreleased`).
+
+### F12 — `mw-gen-llms-full` wrote its address, unchecked, into a published file
+**Severity:** Low   **Disposition:** RESOLVED (2026-12-10, unreleased)
+**Where:** `src/bin/gen-llms-full.js::generateLlmsFull` (`<site-url>`, a command-line argument).
+**Issue:** the argument was only trimmed of one trailing slash and written into the file's heading and every `Source:` line of `dist/llms-full.txt`, which the site then serves. Any text was accepted: another scheme, a user name, a token in the query. (An argument is also visible in the process list, so an address with a secret in it is the wrong input in any case.)
+**Impact:** none today (`https://docs.meddleware.co.uk` and `https://meddleware.dev` in the two sites' build scripts); a mistyped address would have been published without a check.
+**Remediation / evidence:** `generateLlmsFull` calls `parseWebAddress(siteUrl, '<site-url>', { bare: false })` before it reads or writes anything: `https:` (or loopback `http:`), a path allowed, no user name, password, query or fragment; the message names the argument and repeats nothing. `tests/gen-llms-full.test.ts`: six refused forms assert the message names `<site-url>`, contains neither the secret nor the host, and that no file is written; a path under the site and a loopback address pass. The two sites' own scripts pass (their addresses are plain `https:`).
+
+### F13 — Documentation drift found by the 2026-12-10 DOCS re-check
+**Severity:** Low   **Disposition:** RESOLVED (2026-12-10, unreleased)
+**Where:** `README.md`, `SECURITY.md`.
+**Issue:** (1) the README's example `package.json` listed the theme under `devDependencies` at `^0.0.3`; both sites carry it under `dependencies` at `^0.0.10`; (2) the Development section stated "79 tests" (80 at 0.0.10, 96 now) and "34 tests on Chromium" (35 listed by `npx playwright test --list --project=chromium` since the trading-disclosure test of 0.0.10); a count that moves with every test is the wrong thing to print (*Accuracy*); (3) `SECURITY.md` spelt the company `MeddleWare` (D117, FU-0064: `Meddleware`), and it is in the published tarball.
+**Impact:** none on the code; a reader copying the example got a range three releases old.
+**Remediation / evidence:** the example shows `dependencies` and `^0.0.10`; the counts are gone from the README (the commands stay); the spelling is fixed; the README's table and example also state the new rules of F11 and F12. Left as written: `LICENSE` reads `Copyright (c) 2026 MeddleWare`, the same line as in other repositories; it is a legal notice, not user-visible wording, and changing the holder's name is the maintainer's call (see the report of this pass).
+
+### F14 — The front matter said the documentation lint was on; it is not
+**Severity:** Info   **Disposition:** DEFERRED (FU-0211)
+**Where:** this audit's "Doc lints" row (2026-11-21); `eslint.config.ts`.
+**Issue:** the row said the shared `eslint-plugin-jsdoc` fragment "is switched on here after the Phase 5 release of `@meddleware/frontend-config`". `eslint.config.ts` is `vueApp({ name, ignores })` with no `docs: true`, and the option is off by default (`frontend-config/src/eslint.js`, `docs = false`). The rule would in any case cover `.vue`, `.ts` and `.tsx` files only (`files: ['**/*.{vue,ts,mts,tsx}']`), not the plain-JavaScript sources (`config.js`, `site-config.js`, `brand.js`, the bins), which carry the checkJs types and are held to the standard by `check-docs.mjs` alone.
+**Impact:** none on the code (every declaration is documented: B.DOCS-1); the audit overstated a control.
+**Remediation / evidence:** the row now says "`check-docs.mjs` only; the jsdoc lint is not on". Turning it on is FU-0211's second wave (set `docs: true` and raise the frontend-config range once its next release is tagged, the maintainer's step). The installed `node_modules` carries frontend-config 0.0.14 while `package.json` asks `^0.0.19`, so the option could not be exercised here.
+
+### F15 — Literals repeated across the bins
+**Severity:** Info   **Disposition:** ADJUDICATED
+**Where:** the 32-byte id pattern in `src/site-config.js` and twice in `src/bin/check-onchain-ids.js`; the "audit pages are not site content" rule in `config.js` (`srcExclude`), `gen-llms-full.js` (`skip`), `check-onchain-ids.js` (`ALWAYS_SKIPPED`) and `check-dist-no-audit.js` (a name pattern).
+**Issue:** found by the CONF lens (*Single source*): the same idea is written more than once.
+**Impact:** none observed. The id pattern is a lower-case form in two places and a case-insensitive scanner in the third, deliberately different (the scanner finds ids in prose in any case; the configuration accepts only the canonical form). The four audit rules are not one literal: a glob for VitePress, a path prefix, a directory name and a file-name pattern, each over a different input, and each has its own test (`tests/config.test.ts`, `gen-llms-full.test.ts`, `check-onchain-ids.test.ts`, `check-dist-no-audit.test.ts`).
+**Remediation / evidence:** adjudicated, no change: a shared constant would couple four unlike checks for no reduction in risk, and the build-time dist check (`mw-check-dist-no-audit`) is the backstop that catches any of the others drifting.
 
 ## Section A — Invariant verification matrix
 
@@ -199,10 +240,14 @@ Lockfile, `npm ci`, audit gate in CI and publish (`npx --no-install mw-audit-gat
 
 54 tracked files: 51 done (47 measured against the thresholds), 3 excluded (lockfile, licence text, generated `INTEROP.md`), 0 pending, 0 `fu:` rows (2026-11-21, commit recorded in the ledger).
 
+Re-checked 2026-12-10: still 54 tracked files (`git ls-files`), 51 done and 3 excluded in `DOCS_LEDGER.tsv` (every `done` row dated 2026-11-21), 0 pending, 0 `fu:`. `node scripts/check-docs.mjs --report vitepress-theme` after this pass's edits: 49 measured, 49 meet the standard, headers 100 %, declaration docs 100 %, comment ratio 0.36, 0 TODOs, 0 broken links. Required documents (all seven present, `LICENSE` is the 0BSD text, `CHANGELOG.md` has an `Unreleased` section and an entry for every release, `AGENTS.md` points to `CLAUDE.md`): checked. No `TODO`, `FIXME`, `XXX` or `HACK` in `src/`, `tests/`, `e2e/`, the README, CLAUDE.md or CONTRIBUTING.md (grep; the only hit is CONTRIBUTING's own rule about them). Doc lint: see F14.
+
 ### B.DOCS-2 Commands run
 
 Every command in the README's Development section, CLAUDE.md's Commands section and CONTRIBUTING.md was run on 2026-11-21 and gave what the documents say: `npm ci`, `npm run type-check`, `npm run lint`,
 `npm test` (79 tests), `npm run build`, `npm run test:e2e` (34 tests on Chromium), `npx --no-install mw-audit-gate`, `npm pack --dry-run` (21 files).
+
+Re-run 2026-12-10 (Node 24 locally): `npm run type-check` (clean), `npm run lint` (clean), `npx vitest run` (10 files, 96 tests after the new ones), `npm run build`, `npx --no-install mw-audit-gate` (0 high or critical advisories), `npm pack --dry-run` (21 files, 26.8 kB packed, 81.0 kB unpacked). Not run: `npm run test:e2e` (needs the Playwright browsers and the built fixture; only `npx playwright test --list --project=chromium` was run: 35 tests) and `npm run shots`. Corrections found: F13.
 
 ### B.DOCS-3 Generated documentation
 
@@ -241,6 +286,31 @@ Personal data: none. Client-side: the theme writes nothing to the browser and re
 STORAGE_LEDGER B12; the colour mode is kept in memory and goes with the tab). Requests: none to other hosts; no web font (`theme-without-fonts`; `tests/no-fonts.test.ts`), no script of its own, no analytics; the
 fixture's browser tests refuse every non-local request. Logs: the bins print to the build's own console only. Recorded 2026-11-21.
 
+### B.CONF-1 / B.CONF-2 / B.CONF-3 Configuration inventories (CONF lens, added 2026-12-10)
+
+**B.CONF-1 Inventory.** The package reads one environment variable and no file of its own; every other value is an option, an argument or a key of the site's `package.json`.
+
+| Key | Source | Default | Can carry a credential | Validated | Echoed |
+| --- | --- | --- | --- | --- | --- |
+| `baseConfig` `configUrl` | option (required) | none | no | `new URL('..', configUrl)` throws "Invalid URL" without the value (run 2026-12-10) | no |
+| `title`, `description`, `nav`, `sidebar`, `head`, `footerLinks`, `extra` | options | `nav`, `sidebar`, `head`, `footerLinks`, `extra` empty | no (the site author's own public text and links) | typed by JSDoc and checked by `vue-tsc` in the site; not checked at run time | no |
+| `appearance` | option | `'dark'` | no | closed set by type; `unstoredAppearance` passes other values through | no |
+| theme colours (`theme-color`, manifest colours, syntax comment colour) | `@meddleware/design-tokens` `tokens.json` | the token | no | JSON import with attributes; a changed shape fails the build (Supply chain matrix) | no |
+| GitHub link, `lang`, `outDir`, `srcExclude` | defaults in `baseConfig` | `https://github.com/meddleware-org`, `en-GB`, `../../dist`, `audit/**` | no | none needed | no |
+| `meddleware.site.id`, `outBase`, `otherSite.id`, `otherSite.base` | site `package.json` | none | no | `text`, `relativePath`: non-empty, plain relative segments, cannot leave `docs/` | the path in the message (a path under the site, not a credential) |
+| `meddleware.site.otherSite.origin` | site `package.json` | none | yes (F11) | `parseWebAddress`: `https:` or loopback `http:`, exact origin form, no user name, password, query, fragment | the key only |
+| `meddleware.onchainIds.required`, `otherIds`, `skipDirs` | site `package.json` | `otherIds`, `skipDirs` empty | no | shape, non-empty arrays, 64 lower-case hex digits, directory names not paths | the id or directory name in the message (not a credential) |
+| `mw-gen-llms-full` `<site-url>` | argument | none | yes (F12) | `parseWebAddress` before any read or write | the argument name only |
+| `mw-gen-llms-full` `"<site title>"` | argument | none | no | present (usage error, exit 2) | no |
+| `mw-check-dist-no-audit` `[distDir]` | argument | `dist` | no | read failure exits 1 | the resolved directory (a local path) |
+| `ONCHAIN_DOCS_ROOT` (option `docsRootOverride` first) | environment | unset: the installed packages | no (a directory) | none beyond the directory existing: a missing one writes the documented placeholder and warns, the build still passes | the package name and the reason, never the path |
+
+Precedence for the one overridable value: option `docsRootOverride`, then `ONCHAIN_DOCS_ROOT`, then the installed package. The inventory equals the README's "Site scripts" table and configuration example, the bins' headers and the TSDoc of `baseConfig` (the DOCS lens, B.DOCS-2): each key above is documented in one of them. There is no `.env`, no secret and no command-line option that is a secret.
+
+**B.CONF-2 Echo sweep** (2026-12-10): `grep -rnE 'Error\(|console\.(error|warn|log)' src` (every message the package can print) and `grep -rn "process.env" src` (one hit). Results: every message names a key, a count or a package; the values it repeats are directory names, relative paths and 32-byte ids from the site's own `package.json` (`got "…"` in `relativePath`, the id and `skipDirs` checks), none of which can carry a credential. The two values that can (the origin and `<site-url>`) now name the key only (F11, F12). Two more messages repeat what the platform gives: `cannot read <package.json path>: <JSON.parse message>`, which can include a few characters of that file (a package manifest, which holds no secret by the workspace rule), and `cannot read <dist>`, a local path. A bad `configUrl` is reported by Node as "Invalid URL" with no value.
+
+**B.CONF-3 Duplicated literals.** The company's hosts appear in the README's example and in tests as fixture values only (`meddleware.dev`, `docs.meddleware.co.uk`; the other tests use reserved `.test` names); the two sites carry their own in `package.json`. The GitHub organisation link is defined once in `config.js` and pinned by `tests/config.test.ts`. The favicon file names are defined once (`BRAND_FILES`); the manifest's icon paths and the `<link>` tags repeat them as literals, and nothing kept them equal until 2026-12-10, when `tests/brand.test.ts` ("names only files of the set…") was added. The id pattern and the audit-exclusion rule are repeated, with reasons (F15). The list of Move packages whose docs are imported is `PACKAGES` in `gen-onchain.js` only, and the README names the same three.
+
 ## Section C — Test-coverage & hermetic/live split
 
 ### C.1 Coverage grade — B+ (79 unit tests in 10 files; 34 browser tests per project, 5 projects; 2026-11-21. On 2026-11-01: 12 unit tests in 2 files)
@@ -267,7 +337,7 @@ Hermetic: all of it (fixture site; routes refuse non-local requests). Live: the 
 - [x] published with provenance; in use by two live sites
 - [x] CI gates green (five browsers)
 - [x] `SECURITY.md` present; published as of 0.0.2 (F2)
-- [ ] 0.0.2 released and adopted by docs-site and dev-site — in this wave
+- [x] 0.0.2 released and adopted by docs-site and dev-site — verified 2026-12-10 at 0.0.10: `CHANGELOG.md` [0.0.2] 2026-11-01; `docs-site` and `dev-site` list `"@meddleware/vitepress-theme": "^0.0.10"` in `package.json`, lock it at 0.0.10 and import it in `docs/.vitepress/config.ts` and `docs/.vitepress/theme/index.ts`
 - [ ] placeholder versions deprecated (F6) — maintainer
 
 ### pre-mainnet
@@ -292,20 +362,27 @@ Hermetic: all of it (fixture site; routes refuse non-local requests). Live: the 
 - **VT-M5** MUST pass the full shared accessibility sweep on its fixture (I5).
 - **VT-M6** MUST exclude `audit/**` from site content (I7).
 
-**Lens baselines (DOCS, RFC, IOP, PRIV), first recorded 2026-11-21:**
+**Lens baselines (DOCS, RFC, IOP, PRIV, first recorded 2026-11-21; CONF, 2026-12-10):**
 
 | ID | Holds? | Evidence |
 | --- | --- | --- |
 | DOCS-M1 | yes (all seven documents; 0BSD; CHANGELOG per release with an Unreleased section) | B.DOCS-1 |
-| DOCS-M2 | yes (every file's header and every declaration documented; ledger rows done) | `check-docs.mjs --report vitepress-theme` |
-| DOCS-M3 | yes (the `"meddleware"` section and `ONCHAIN_DOCS_ROOT` are in the README's "Site scripts" and the bins' headers) | README, `src/bin/*.js` |
-| DOCS-M4 | yes (commands run, links resolve, ids exist) | B.DOCS-2 |
+| DOCS-M2 | yes (every file's header and every declaration documented; ledger rows done; the language lint is not on, F14) | `check-docs.mjs --report vitepress-theme` |
+| DOCS-M3 | yes (the `"meddleware"` section and `ONCHAIN_DOCS_ROOT` are in the README's "Site scripts" and the bins' headers; the README example corrected 2026-12-10, F13) | README, `src/bin/*.js` |
+| DOCS-M4 | yes (commands run 2026-12-10 except the browser suite; links resolve, ids exist) | B.DOCS-2 |
 | DOCS-M5 | yes (no TODO, FIXME, XXX or HACK) | `check-docs.mjs` |
 | DOCS-M6 | yes (CLAUDE.md verified against the code, F10; AGENTS.md points to it) | this pass |
 | DOCS-M7 | yes (no secrets or private data; the source ships with its comments, which say nothing private; the layout's template carries no comment, which would break single-root in development) | inspection |
 | RFC-M1 to RFC-M7 | yes where they apply (B.RFC-1); M5 is the hosts', not a package's | B.RFC-1 |
 | IOP-M3, IOP-M5 | yes (B.IOP-3; no data, no ads, no tracking); IOP-M1, M2, M4, M6, M7: not applicable (no data, no service) | B.IOP-1 to 3 |
 | PRIV-M1 to PRIV-M8 | yes: nothing stored, nothing requested, no web font; an old storage key is removed | B.PRIV |
+| CONF-M1 | yes: one source per value; the repeated literals are adjudicated (F15) | B.CONF-3 |
+| CONF-M2 | yes: every default can be replaced by an option, an `extra` key or the site's `package.json`; the one environment variable has a stated precedence | B.CONF-1 |
+| CONF-M3 | yes: every `"meddleware"` key and both addresses are validated before use and fail naming the key (F11, F12) | `tests/site-config.test.ts`, `tests/gen-llms-full.test.ts` |
+| CONF-M4 | yes since 2026-12-10: a rejected address is never repeated (F11, F12) | the echo tests |
+| CONF-M5 | yes: no secret is read, written or accepted anywhere; no bundle or package carries one | B.CONF-1, `npm pack --dry-run` (21 files) |
+| CONF-M6 | yes: the tests use reserved `.test` names or the company's own public hosts; no credential or non-public host in an example | grep of `src/`, `tests/`, the README (2026-12-10) |
+| CONF-M7 | yes: `site-config.js` is the one reader of the `"meddleware"` section, equal to the README | B.CONF-1 |
 
 ## Implementation suggestions (SHOULD / MAY)
 
@@ -314,7 +391,7 @@ Hermetic: all of it (fixture site; routes refuse non-local requests). Live: the 
 
 ## Open questions (`OQ#`)
 
-- **OQ1** — Move the sites to a stable VitePress 2.x as soon as one exists (lifting the exact pin), or stay on the alpha line and bump per release? Currently: stay, bump per release (F3).
+- **OQ1** — Move the sites to a stable VitePress 2.x as soon as one exists (lifting the exact pin), or stay on the alpha line and bump per release? Currently: stay, bump per release (F3). **Recommendation (not a decision, 2026-12-10):** stay on the alpha pin (`2.0.0-alpha.21`), with the landmark tests as the control.
 
 ## Risks
 
@@ -331,9 +408,11 @@ Hermetic: all of it (fixture site; routes refuse non-local requests). Live: the 
   un-annotated copy of the gate). Verified live: npm `0.0.7` latest; consumers docs-site and dev-site; Dependabot #8 green on all five browser projects. Re-run after editing: the same commands, all passing; the diff proven
   comment-only (compiled output, the built declaration, parsed YAML, `.gitignore` patterns). Recorded outside the repository: FU-0196 applied here (the copy of the gate is gone). Counts: F1 to F10 (two Positive): 4 RESOLVED,
   1 MITIGATED, 2 ADJUDICATED, 1 DEFERRED.
+- 2026-12-10 — CONF lens first applied (D146) and DOCS lens re-checked. Read every `src/` module for configured values and messages (B.CONF-1/2/3 above); found **F11** (the other site's origin could carry a credential and a refusal repeated it) and **F12** (`mw-gen-llms-full` wrote an unchecked address into a published file) and fixed both with `parseWebAddress` and echo tests; **F13** (README example, counts, spelling) fixed; **F14** (the audit said the documentation lint was on; it is not) corrected and left to FU-0211; **F15** adjudicated. `npx vitest run` (10 files, 96 tests), `vue-tsc --noEmit`, `npm run lint`, `npm run build`, `npx --no-install mw-audit-gate`, `npm pack --dry-run` and `node scripts/check-docs.mjs --check` pass. Not run: the browser suite (`test:e2e`), the sites' own builds against the unreleased change (both pass plain `https:` addresses), the installed `@meddleware/frontend-config` is 0.0.14 though 0.0.19 is required (no install here). Ships in the next patch.
 
 ## Pre-save consistency checklist (this pass)
 
 - [x] 2026-11-21: Template line cites DOCS, RFC, IOP and PRIV with their registry dates; their front-matter fields, Section B subsections and MUST rows added; F10 recorded in the findings and the log; the deployment
   status, packaging, test counts and consumers current.
 
+- 2026-12-10 — gate and follow-up triage at `main` `0a80efc` (version 0.0.10); read-only. The Section D gate "0.0.2 released and adopted by docs-site and dev-site" is ticked: `CHANGELOG.md` has `[0.0.2] - 2026-11-01`, and both sites depend on `^0.0.10`, lock 0.0.10 and import the theme in their VitePress config and theme entry. F6 now cites FU-0008. OQ1 carries a recommendation only. VitePress is still pinned to `2.0.0-alpha.21` in `package.json`. Not run: the tests, the e2e suite, any npm registry read.
