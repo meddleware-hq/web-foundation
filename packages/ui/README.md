@@ -137,7 +137,7 @@ icon copies:
 | `UiTextField` | `UiFormField` + `UiInput` (or `UiTextarea` with `rows`), association done: `id`, `label`, `hint`, `error`; other attributes go to the control. |
 | `UiSelectField`, `UiCheckField`, `UiDateTimeField` | A labelled select (`[value, label]` options, optional placeholder); a checkbox wrapped in its label (`label` slot for rich text); a date-time that edits wall time in a `zone` and exchanges UTC. |
 | `UiLiveStatus` | A polite live region that is always mounted, so changes are announced. |
-| `UiEmptyState`, `UiCodeBlock`, `UiCopyButton`, `UiAmount`, `UiSkipLink`, `UiAppShell` | "Nothing here yet" with an action slot; a focusable `<figure>`/`<pre>`; a copy icon that announces the result; an exact SUI/WAL amount in a `<data>` element; "Skip to content"; the page frame (skip link, `<main>`, header/sidebar/footer slots). |
+| `UiEmptyState`, `UiCodeBlock`, `UiCopyButton`, `UiExportButton`, `UiAmount`, `UiSkipLink`, `UiAppShell` | "Nothing here yet" with an action slot; a focusable `<figure>`/`<pre>`; a copy icon that announces the result; a labelled download (`label`, `filename`, `mime`, `build`) that builds its file only when pressed, saves nothing and sends nothing, and announces the result (the portable export of ADR-0013); an exact SUI/WAL amount in a `<data>` element; "Skip to content"; the page frame (skip link, `<main>`, header/sidebar/footer slots). |
 
 ### Helpers
 

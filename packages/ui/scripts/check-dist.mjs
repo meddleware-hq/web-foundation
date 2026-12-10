@@ -21,22 +21,28 @@ const read = (f) => readFileSync(join(dist, f), 'utf8')
 /** A directory's entries, or none when it does not exist. @param {string} d - the path under dist/ */
 const list = (d) => (existsSync(join(dist, d)) ? readdirSync(join(dist, d)) : [])
 
-// 1. Each styled component has exactly its own stylesheet, named for it, imported by its own module.
+// 1. Each styled component has exactly its own stylesheet, named for it, imported by its own module. The module is found by what it says, not by its
+// file name (Vite 8.3 wrote `components/UiButton.js`, 8.4 writes `components/UiButton3.vue.js`): it is the one that imports the stylesheet, and its
+// own source comment (`// src/components/UiButton.vue`) must name the same component.
 const css = list('components').filter((f) => f.endsWith('.css'))
 if (css.length < 30) fail(`only ${css.length} component stylesheets (expected one per styled component)`)
+/** Every module under components/ and the stylesheets each one imports, read once. */
+const modules = list('components')
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => ({ file: f, text: read(`components/${f}`), imports: [...read(`components/${f}`).matchAll(/import "\.\/([^"]+\.css)";/g)].map((m) => m[1]) }))
 for (const f of css) {
   const name = f.replace(/\.css$/, '')
   if (/_lang|_scoped|\.vue_vue/.test(f)) fail(`components/${f}: a hashed Vite name, not the component's`)
-  const js = `components/${name}.js`
-  if (!existsSync(join(dist, js))) fail(`components/${f}: no module ${js} to import it`)
-  else if (!read(js).includes(`import "./${f}";`)) fail(`${js} does not import ./${f}, so its styles would not arrive with it`)
+  const importers = modules.filter((m) => m.imports.includes(f))
+  if (importers.length === 0) fail(`components/${f}: no module imports it, so its styles would not arrive with the component`)
+  else if (importers.length > 1) fail(`components/${f} is imported by ${importers.map((m) => m.file).join(', ')}: exactly one module may import it`)
+  else if (!new RegExp(`^// src/components/${name}\\.vue$`, 'm').test(importers[0].text)) fail(`components/${importers[0].file} imports ${f} but is not the module of ${name}.vue`)
   const text = read(`components/${f}`)
   if (!/@layer mw\.reset/.test(text) || !/@layer mw\.components\s*\{/.test(text)) fail(`components/${f}: missing the layer order or the mw.components layer`)
 }
 // A module may import its own stylesheet and no other: otherwise importing one component would drag in another's CSS.
-for (const f of list('components').filter((x) => x.endsWith('.js') && !x.includes('.vue_vue_type_'))) {
-  const imports = [...read(`components/${f}`).matchAll(/import "\.\/([^"]+\.css)";/g)].map((m) => m[1])
-  if (imports.length > 1 || (imports.length === 1 && imports[0] !== f.replace(/\.js$/, '.css'))) fail(`components/${f} imports ${imports.join(', ')}: only its own stylesheet is allowed`)
+for (const m of modules) {
+  if (m.imports.length > 1) fail(`components/${m.file} imports ${m.imports.join(', ')}: only its own stylesheet is allowed`)
 }
 
 // 2. The shared files exist: the opt-in reset, the single-file base, the pre-paint script, the entry and its types, and the brand files.

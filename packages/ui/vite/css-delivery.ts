@@ -3,7 +3,8 @@
 // Vite's library mode extracts component CSS but leaves only an `/* empty css */` marker where the component imported it, so a
 // consumer that imports a component gets no styles. Together with `assetFileName` (used as `assetFileNames`) this
 //   1. names each component's stylesheet after the component (`components/UiButton.css`, not `…_scoped_bc33cc23_lang.css`);
-//   2. replaces the marker in `components/UiButton.js` with `import "./UiButton.css"`, so the CSS arrives with the component and
+//   2. replaces the marker in the component's module (`components/UiButton.js`; `components/UiButton3.vue.js` since Vite 8.4, found by its source
+//      module, not its file name) with `import "./UiButton.css"`, so the CSS arrives with the component and
 //      is tree-shaken with it (the package declares `*.css` as a side effect, and the import lives in the component's own module);
 //   3. publishes `theme-init.js` (the pre-paint colour-mode and season script) verbatim as a plain script, not a module;
 //   4. writes `reset.css` (element defaults and utilities, required once per app) and `base.css` (reset + every component: the old
@@ -48,7 +49,11 @@ export function cssDelivery(): Plugin {
       // Point each component's module at its own stylesheet: replace Vite's empty-CSS marker with a real import.
       for (const [file, item] of Object.entries(bundle)) {
         if (item.type !== 'chunk') continue
-        const css = file.replace(/\.js$/, '.css')
+        // The module to patch is the one that stands for the `.vue` file itself (the wrapper that adds the scope id), not the compiled script
+        // beside it. Its file name is not stable (Vite 8.3 wrote `components/UiX.js`, 8.4 writes `components/UiX3.vue.js`), so the stylesheet is
+        // found from the source module the chunk was made from; the old file-name rule stays as the fallback.
+        const source = /\/src\/(.+)\.vue$/.exec(item.facadeModuleId ?? '')
+        const css = source ? `${source[1]}.css` : file.replace(/\.js$/, '.css')
         if (sources.has(css) && item.code.includes('/* empty css')) {
           const base = css.slice(css.lastIndexOf('/') + 1)
           item.code = item.code.replace(/\/\* empty css[^*]*\*\//, `import "./${base}";`)

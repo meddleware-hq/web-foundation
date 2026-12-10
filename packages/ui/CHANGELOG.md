@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.50] - 2026-12-10
+
+### Added
+
+- `UiExportButton`: a labelled download for the portable export (ADR-0013 commitment 2, INTEROP_PRIMITIVES.md P2, FU-0186). Props `label` (say the content and the format), `filename`, `mime`, `build` (called on the press, so nothing is built before an action; a throw says so and saves nothing), `format` (`json` or `csv`), `variant`, `disabled`. It saves a Blob through a temporary link, stores nothing, sends nothing, and announces the result in an always-mounted status region. Tests: nothing built before the press, the name and type, an unsafe name, a failing build, disabled, axe before and after.
+
+### Changed
+
+- Builds with Vite 8.4 (rolldown 1.4): the CSS delivery plugin finds each component's module by its source module (`facadeModuleId`), not by the file name `components/<Name>.js` (Vite 8.4 writes `components/<Name>3.vue.js`), and `scripts/check-dist.mjs` finds the module that imports a stylesheet by content and checks its source comment, so it passes on 8.3 and 8.4 alike. The `vite` range is `^8.4.0` again and the Dependabot ignore is gone (FU-0230). A consumer (treasury-ui) built against the new output has a byte-identical production stylesheet (32,882 bytes).
+
 ## [0.1.49] - 2026-12-05
 
 ### Fixed

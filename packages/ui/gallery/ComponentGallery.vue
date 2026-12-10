@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import {
   AppFooter, AppHeader, AppSidebar, AppTabNav, BrandMark, ColorModeControl, CopyableAddress, CopyrightLine, ExplorerLink, TradingDisclosure,
   SidebarGroup, SidebarItem, StatusWidget, UiActivityFeed, UiActivityItem, UiAmount, UiAppShell, UiBadge, UiButton, UiCard,
-  UiCheckField, UiCodeBlock, UiCopyButton, UiDataTable, UiDateTimeField, UiDialog, UiEmptyState, UiFieldHint, UiFormField,
+  UiCheckField, UiCodeBlock, UiCopyButton, UiExportButton, UiDataTable, UiDateTimeField, UiDialog, UiEmptyState, UiFieldHint, UiFormField,
   UiLiveStatus, UiMeter, UiNotice, UiPager, UiPanel, UiRoleGuide, UiSegmentedControl, UiSelect, UiSelectField, UiStatGrid, UiStatRow,
   UiFileField, UiStatusBar, UiStatusDot, UiStepper, UiTabPanel, UiTextField, UiToolIntro, UiToolbar, UiToolbarButton, useColorMode,
 } from '../src/index'
@@ -145,6 +145,8 @@ const symbol = ref('')
           <ExplorerLink href="https://suiscan.xyz/mainnet/account/0x1" :value="address" />, copyable:
           <CopyableAddress :address="address" /> or just <UiCopyButton value="0x1" label="Copy id" />.
         </p>
+        <!-- The portable export button: a labelled download that builds its file only when pressed. -->
+        <p><UiExportButton label="Download the sample list (CSV)" filename="sample.csv" mime="text/csv" format="csv" :build="() => 'id,name\n1,Sample\n'" /></p>
         <!-- Small secondary text, code and an amount: the muted and monospace styles on the page background. -->
         <p><small>Secondary metadata</small> <code>0x1234</code> <UiAmount :value="13_100_000n" symbol="WAL" /></p>
 
