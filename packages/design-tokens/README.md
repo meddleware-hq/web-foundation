@@ -40,6 +40,7 @@ Import the CSS once at your app entry. Seasons are optional.
 ```ts
 import '@meddleware/design-tokens/tokens.css'    // required — base light/dark theme
 import '@meddleware/design-tokens/seasons.css'   // optional — enables data-season overrides
+import '@meddleware/design-tokens/system.css'    // optional — enables data-theme="system": the visitor's own light or dark mode, in CSS alone
 ```
 
 Then use the semantic roles and scale tokens in your styles:

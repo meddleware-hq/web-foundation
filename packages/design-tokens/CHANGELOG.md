@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.17] - 2026-12-10
+
+### Added
+
+- `system.css` (`@meddleware/design-tokens/system.css`): the dark theme repeated for `[data-theme="system"]` inside a `prefers-color-scheme: dark` query, so a page can follow the visitor's own colour mode with no script. Generated from `tokens.css` and `seasons.css` by `scripts/build-system.mjs` (`npm run build:system`); `npm run check` fails when the committed file drifts, so the system mode keeps the dark theme's measured contrast. Import it after `tokens.css` and `seasons.css`. The generator moved here from the Link in Bio page renderer (FU-0111).
+- `--mw-font-serif` and `--mw-font-rounded`: two more system font stacks (nothing is downloaded), for pages that let a visitor pick a face.
+
+### Changed
+
+- The CI dependency gate copy in `.github/audit-gate.mjs` is now byte-identical to `@meddleware/frontend-config`'s `mw-audit-gate`, which the workspace checks (FU-0196).
+
 ## [0.1.16] - 2026-12-05
 
 ### Removed
