@@ -69,9 +69,9 @@
   },
   "devDependencies": {
     "@meddleware/design-tokens": "^0.1.17",
-    "@meddleware/frontend-config": "^0.0.20",
+    "@meddleware/frontend-config": "^0.0.21",
     "@meddleware/ui": "^0.1.50",
-    "@playwright/test": "~1.64.1",
+    "@playwright/test": "~1.66.0",
     "@types/node": "~26.6.5",
     "@vue/eslint-config-typescript": "^14.9.0",
     "autoprefixer": "^10.6.2",
