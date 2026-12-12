@@ -13,7 +13,7 @@ Not triggered: `AUDIT_TEMPLATE_SUI_CLIENT.md` (no chain code; the footer links n
 **Severity ceiling:** Low — build-time code in two sites' builds and static presentation in the browser; it handles no user data, makes no request and holds no key. The realistic harms are a theme regression that makes the documentation sites harder to use, or a compromised release running in two site builds.
 **Status:** first-pass baseline 2026-11-01 (0.0.2 released 2026-11-05). 8 findings (2 Positive): 2 RESOLVED in source, 1 MITIGATED, 2 ADJUDICATED, 1 DEFERRED (maintainer-only).
 Documentation pass 2026-11-21 (0.0.7 current): F9 (added later) and F10 are RESOLVED. Totals: F1 to F10, of which F5 and F7 are Positive: 8 dispositioned findings: 4 RESOLVED (F1, F2, F9, F10), 1 MITIGATED (F3), 2 ADJUDICATED (F4, F8), 1 DEFERRED (F6).
-CONF lens and DOCS re-check 2026-12-10 (0.0.10 current, unreleased changes on `main`): F11 to F13 found and RESOLVED (unreleased), F14 DEFERRED (FU-0211), F15 ADJUDICATED. Totals: F1 to F15, of which F5 and F7 are Positive: 13 dispositioned findings: 7 RESOLVED (F1, F2, F9, F10, F11, F12, F13), 1 MITIGATED (F3), 3 ADJUDICATED (F4, F8, F15), 2 DEFERRED (F6, F14).
+CONF lens and DOCS re-check 2026-12-10 (0.0.10 current, unreleased changes on `main`): F11 to F13 found and RESOLVED (unreleased), F14 RESOLVED 2026-12-11 (FU-0211), F15 ADJUDICATED. Totals: F1 to F15, of which F5 and F7 are Positive: 13 dispositioned findings: 7 RESOLVED (F1, F2, F9, F10, F11, F12, F13), 1 MITIGATED (F3), 3 ADJUDICATED (F4, F8, F15), 2 DEFERRED (F6, F14).
 
 **Front matter (DOCS, RFC, IOP and PRIV lenses, added 2026-11-21):**
 
@@ -174,7 +174,7 @@ the copy is removed (FU-0196).
 **Remediation / evidence:** the example shows `dependencies` and `^0.0.10`; the counts are gone from the README (the commands stay); the spelling is fixed; the README's table and example also state the new rules of F11 and F12. Left as written: `LICENSE` reads `Copyright (c) 2026 MeddleWare`, the same line as in other repositories; it is a legal notice, not user-visible wording, and changing the holder's name is the maintainer's call (see the report of this pass).
 
 ### F14 — The front matter said the documentation lint was on; it is not
-**Severity:** Info   **Disposition:** DEFERRED (FU-0211)
+**Severity:** Info   **Disposition:** RESOLVED 2026-12-11 (FU-0211: `docs: true` is set in `eslint.config.ts` and the lint passes)
 **Where:** this audit's "Doc lints" row (2026-11-21); `eslint.config.ts`.
 **Issue:** the row said the shared `eslint-plugin-jsdoc` fragment "is switched on here after the Phase 5 release of `@meddleware/frontend-config`". `eslint.config.ts` is `vueApp({ name, ignores })` with no `docs: true`, and the option is off by default (`frontend-config/src/eslint.js`, `docs = false`). The rule would in any case cover `.vue`, `.ts` and `.tsx` files only (`files: ['**/*.{vue,ts,mts,tsx}']`), not the plain-JavaScript sources (`config.js`, `site-config.js`, `brand.js`, the bins), which carry the checkJs types and are held to the standard by `check-docs.mjs` alone.
 **Impact:** none on the code (every declaration is documented: B.DOCS-1); the audit overstated a control.
