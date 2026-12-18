@@ -42,7 +42,7 @@
     "check": "npm run check:versions && npm run check:sync && npm run check:system && npm run check:contrast && npm run check:css && npm test"
   },
   "devDependencies": {
-    "jsr": "0.14.3",
+    "jsr": "0.16.1",
     "postcss": "^8.5.29",
     "stylelint": "^18.0.0",
     "stylelint-config-standard": "^41.0.0",
