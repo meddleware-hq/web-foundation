@@ -100,7 +100,7 @@ Only the external review is open. Release status re-checked 2026-10-19: no new r
 
 **Location:** `eslint-config/docs/audit/eslint-config-audit.md`.
 
-> **Access note:** `meddleware-org/eslint-config` was not in the first session's attached repository
+> **Access note:** `meddleware-hq/eslint-config` was not in the first session's attached repository
 > list. It is public, so it was cloned read-only; the workspace checkout `repos/eslint-config` is used
 > for the 2026-10-09 re-verification. Nothing was pushed.
 

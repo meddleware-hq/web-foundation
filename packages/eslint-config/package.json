@@ -1,13 +1,13 @@
 {
   "name": "@meddleware/eslint-config",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "type": "module",
   "description": "Shared ESLint flat-config fragments for Meddleware apps: the Sui chain-access boundary and URL-binding rules.",
   "license": "0BSD",
   "author": "Meddleware <dev@meddleware.co.uk>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-org/eslint-config.git"
+    "url": "git+https://github.com/meddleware-hq/eslint-config.git"
   },
   "keywords": [
     "eslint",
