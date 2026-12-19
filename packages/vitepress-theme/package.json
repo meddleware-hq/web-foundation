@@ -7,7 +7,7 @@
   "author": "Meddleware <dev@meddleware.co.uk>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-org/vitepress-theme.git"
+    "url": "git+https://github.com/meddleware-hq/vitepress-theme.git"
   },
   "keywords": [
     "vitepress",

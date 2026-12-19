@@ -218,7 +218,7 @@ Audit gate: 0 high/critical, allowlist empty.
 
 | Authority | Held by | Custody | Gates | Rotation |
 | --- | --- | --- | --- | --- |
-| npm publish | GitHub OIDC trusted publisher for `meddleware-org/vitepress-theme` | no token | tag `v*`; `verify` = `node-ci.yml` (actionlint, audit, type-check, lint, tests, build, five-browser e2e, contents, Node 24 floor) | revoke on suspicion |
+| npm publish | GitHub OIDC trusted publisher for `meddleware-hq/vitepress-theme` | no token | tag `v*`; `verify` = `node-ci.yml` (actionlint, audit, type-check, lint, tests, build, five-browser e2e, contents, Node 24 floor) | revoke on suspicion |
 
 #### CI & release integrity
 
@@ -296,7 +296,7 @@ fixture's browser tests refuse every non-local request. Logs: the bins print to 
 | `title`, `description`, `nav`, `sidebar`, `head`, `footerLinks`, `extra` | options | `nav`, `sidebar`, `head`, `footerLinks`, `extra` empty | no (the site author's own public text and links) | typed by JSDoc and checked by `vue-tsc` in the site; not checked at run time | no |
 | `appearance` | option | `'dark'` | no | closed set by type; `unstoredAppearance` passes other values through | no |
 | theme colours (`theme-color`, manifest colours, syntax comment colour) | `@meddleware/design-tokens` `tokens.json` | the token | no | JSON import with attributes; a changed shape fails the build (Supply chain matrix) | no |
-| GitHub link, `lang`, `outDir`, `srcExclude` | defaults in `baseConfig` | `https://github.com/meddleware-org`, `en-GB`, `../../dist`, `audit/**` | no | none needed | no |
+| GitHub link, `lang`, `outDir`, `srcExclude` | defaults in `baseConfig` | `https://github.com/meddleware-hq`, `en-GB`, `../../dist`, `audit/**` | no | none needed | no |
 | `meddleware.site.id`, `outBase`, `otherSite.id`, `otherSite.base` | site `package.json` | none | no | `text`, `relativePath`: non-empty, plain relative segments, cannot leave `docs/` | the path in the message (a path under the site, not a credential) |
 | `meddleware.site.otherSite.origin` | site `package.json` | none | yes (F11) | `parseWebAddress`: `https:` or loopback `http:`, exact origin form, no user name, password, query, fragment | the key only |
 | `meddleware.onchainIds.required`, `otherIds`, `skipDirs` | site `package.json` | `otherIds`, `skipDirs` empty | no | shape, non-empty arrays, 64 lower-case hex digits, directory names not paths | the id or directory name in the message (not a credential) |

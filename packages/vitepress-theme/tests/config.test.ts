@@ -22,7 +22,7 @@ describe('baseConfig', () => {
   it('carries the estate defaults', () => {
     const c = baseConfig(base)
     expect(c).toMatchObject({ title: 'T', description: 'D', lang: 'en-GB', cleanUrls: true, lastUpdated: false, appearance: { initialValue: 'dark', storageKey: null }, srcExclude: ['audit/**'] })
-    expect(c.themeConfig).toMatchObject({ search: { provider: 'local' }, socialLinks: [{ icon: 'github', link: 'https://github.com/meddleware-org' }] })
+    expect(c.themeConfig).toMatchObject({ search: { provider: 'local' }, socialLinks: [{ icon: 'github', link: 'https://github.com/meddleware-hq' }] })
   })
 
   it('takes the browser-chrome colour from the tokens: one dark colour for a dark-first site', () => {

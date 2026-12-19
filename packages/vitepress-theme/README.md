@@ -1,7 +1,7 @@
 # @meddleware/vitepress-theme
 
 The Meddleware [VitePress](https://vitepress.dev) theme and site config. It is the default theme with every colour, surface and font
-taken from [`@meddleware/design-tokens`](https://github.com/meddleware-org/design-tokens), so a site follows the colour mode and the
+taken from [`@meddleware/design-tokens`](https://github.com/meddleware-hq/design-tokens), so a site follows the colour mode and the
 seasons and keeps the tokens' WCAG AAA contrast (7:1 for text and labels), plus a footer and the config the sites share.
 
 ## Use

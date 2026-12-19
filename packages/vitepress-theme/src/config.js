@@ -116,7 +116,7 @@ export function baseConfig({ configUrl, title, description, nav = [], sidebar = 
     },
     themeConfig: {
       search: { provider: 'local' },
-      socialLinks: [{ icon: 'github', link: 'https://github.com/meddleware-org' }],
+      socialLinks: [{ icon: 'github', link: 'https://github.com/meddleware-hq' }],
       nav,
       sidebar,
       // Not a default-theme key: MeddlewareLayout renders it in the footer.
