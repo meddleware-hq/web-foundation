@@ -6,7 +6,7 @@
   "license": "0BSD",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-org/wallet-adapter.git"
+    "url": "git+https://github.com/meddleware-hq/wallet-adapter.git"
   },
   "type": "module",
   "sideEffects": [

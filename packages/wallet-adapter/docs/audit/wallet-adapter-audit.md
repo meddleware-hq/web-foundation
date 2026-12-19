@@ -129,7 +129,7 @@ sub-item), F12–F14 ACCEPTED-RISK, F8 Positive. Awaiting external review (a mai
 **Location:** `wallet-adapter/docs/audit/wallet-adapter-audit.md`. The directory is new in the
 repo and not yet committed.
 
-> **Access note:** `meddleware-org/wallet-adapter` `main` at `1a93f9c`, read from the workspace
+> **Access note:** `meddleware-hq/wallet-adapter` `main` at `1a93f9c`, read from the workspace
 > checkout (`repos/wallet-adapter`). The first pass used a detached clone at `origin/main`. Nothing in
 > the source was changed by either pass.
 
