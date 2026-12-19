@@ -3,7 +3,7 @@
 #
 #   browser:
 #     name: Browser tests
-#     uses: meddleware-org/frontend-config/.github/workflows/browser-tests.yml@<commit> # vX.Y.Z
+#     uses: meddleware-hq/frontend-config/.github/workflows/browser-tests.yml@<commit> # vX.Y.Z
 #     with:
 #       label: Browser tests (routes, tool tabs, accessibility sweep)
 #

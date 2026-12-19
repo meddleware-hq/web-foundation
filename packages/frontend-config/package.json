@@ -7,7 +7,7 @@
   "author": "Meddleware <dev@meddleware.co.uk>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-org/frontend-config.git"
+    "url": "git+https://github.com/meddleware-hq/frontend-config.git"
   },
   "keywords": [
     "browserslist",

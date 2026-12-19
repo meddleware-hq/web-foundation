@@ -204,7 +204,7 @@ the YAML and JSONC parse to identical values (except the audit-gate command in `
 
 | Authority | Held by | Custody | Gates | Rotation |
 | --- | --- | --- | --- | --- |
-| npm publish | GitHub OIDC trusted publisher for `meddleware-org/frontend-config`, `npm-publish.yml` | no token | tag `v*`, `verify` job = `node-ci.yml` on the tagged commit | revoke the trusted publisher on suspicion |
+| npm publish | GitHub OIDC trusted publisher for `meddleware-hq/frontend-config`, `npm-publish.yml` | no token | tag `v*`, `verify` job = `node-ci.yml` on the tagged commit | revoke the trusted publisher on suspicion |
 
 #### CI & release integrity
 
