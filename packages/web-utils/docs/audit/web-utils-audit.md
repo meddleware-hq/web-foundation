@@ -188,7 +188,7 @@ comments removed everywhere else, the YAML parses to identical values, and `.git
 
 | Authority | Held by | Custody | Gates | Rotation |
 | --- | --- | --- | --- | --- |
-| npm publish | GitHub Actions OIDC trusted publisher for `meddleware-org/web-utils`, workflow `npm-publish.yml` | no token anywhere | tag `v*`, `verify` job = `node-ci.yml` on the tagged commit | none needed; revoke the trusted publisher on suspicion |
+| npm publish | GitHub Actions OIDC trusted publisher for `meddleware-hq/web-utils`, workflow `npm-publish.yml` | no token anywhere | tag `v*`, `verify` job = `node-ci.yml` on the tagged commit | none needed; revoke the trusted publisher on suspicion |
 
 #### CI & release integrity
 

@@ -7,7 +7,7 @@
   "license": "0BSD",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-org/web-utils.git"
+    "url": "git+https://github.com/meddleware-hq/web-utils.git"
   },
   "keywords": [
     "format",
