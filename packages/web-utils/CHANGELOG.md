@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-19
+
+### Changed
+
+- Published from the GitHub organisation `meddleware-hq`: the repository moved, so the release signature, provenance and registry namespace follow. No code change.
+
 ## [0.0.8] - 2026-12-11
 
 - `matchProblem` (new, exported) and `describeProblem` find a row of the caller's table by the problem `type`, then by the stable code a first-party API sends as the extension member `code` (else `error`), then by the HTTP status as a string. Our own APIs answer `type: about:blank` and name the case in the code (D178), so a table keyed by code works with them; a table keyed by type URI works as before. Keys are own properties only (FU-0279).
