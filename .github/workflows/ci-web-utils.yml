@@ -54,6 +54,14 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: npm ci
 
+      # The version in package.json and the one in jsr.json must be the same number, so npm and JSR never disagree.
+      - name: npm and JSR versions match
+        run: npm run check:versions
+
+      # Type, slow-type and file checks as JSR would run them; nothing is published (and the JSR package need not exist yet).
+      - name: JSR dry run
+        run: npx --no-install jsr publish --dry-run
+
       # A type error fails here, before any test runs; nothing is emitted (the build is its own step).
       - name: Type-check
         run: npm run type-check

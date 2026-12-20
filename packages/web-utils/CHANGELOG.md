@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Published to JSR as well as npm (`jsr.json`, a `check:versions` script and a JSR dry run in CI); `MONTHS` and `WEEKDAYS` got explicit `string[]` types, which JSR requires of the public API.
+
 ## [0.0.9] - 2026-12-19
 
 ### Changed

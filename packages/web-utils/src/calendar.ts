@@ -66,6 +66,6 @@ export const weekdayNames = (locale = 'en-GB', style: 'long' | 'short' = 'long')
   names({ weekday: style }, 7, (i) => Date.UTC(2024, 0, 1 + i), locale) // 1 Jan 2024 is a Monday
 
 /** The English (en-GB) month names, computed once for the many callers that need the default list. */
-export const MONTHS = monthNames()
+export const MONTHS: string[] = monthNames()
 /** The English (en-GB) weekday names, Monday first, computed once. */
-export const WEEKDAYS = weekdayNames()
+export const WEEKDAYS: string[] = weekdayNames()
