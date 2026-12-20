@@ -1,0 +1,89 @@
+{
+  "name": "@meddleware/wallet-adapter",
+  "version": "0.0.28",
+  "description": "Shared Sui wallet adapter for Meddleware Vue 3 apps: a module-singleton wallet-standard composable (connect/disconnect, personal-message signing, transaction executor) so multiple tool views can share one wallet connection.",
+  "author": "Meddleware <dev@meddleware.co.uk>",
+  "license": "0BSD",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meddleware-hq/wallet-adapter.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.vue"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./src/testing.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "type-check": "vue-tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "lint:css": "stylelint \"src/**/*.{css,vue}\"",
+    "lint:js": "eslint .",
+    "lint": "npm run lint:css && npm run lint:js && npm run lint:html",
+    "lint:html": "html-validate \"src/**/*.vue\""
+  },
+  "peerDependencies": {
+    "@meddleware/design-tokens": "^0.1.18",
+    "@meddleware/ui": "^0.1.51",
+    "@mysten/sui": "^3.1.1",
+    "@mysten/wallet-standard": "^0.22.4",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@meddleware/design-tokens": "^0.1.18",
+    "@meddleware/frontend-config": "^0.0.23",
+    "@meddleware/ui": "^0.1.51",
+    "@mysten/sui": "^3.1.1",
+    "@mysten/wallet-standard": "^0.22.4",
+    "@types/node": "~26.6.5",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.5.1",
+    "autoprefixer": "^10.6.0",
+    "eslint": "^10.11.0",
+    "eslint-plugin-vue": "^10.11.1",
+    "eslint-plugin-vuejs-accessibility": "^2.6.0",
+    "html-validate": "^11.16.0",
+    "html-validate-vue": "^9.3.1",
+    "jiti": "^2.7.0",
+    "jsdom": "^31.0.1",
+    "postcss": "^8.5.28",
+    "postcss-html": "^2.0.0",
+    "stylelint": "^18.0.0",
+    "stylelint-config-standard": "^41.0.0",
+    "typescript": "~6.0.0",
+    "vitest": "~5.1.0",
+    "vitest-axe": "^0.1.0",
+    "vue": "^3.5.43",
+    "vue-eslint-parser": "^10.4.1",
+    "vue-tsc": "~3.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "browserslist": [
+    "extends @meddleware/frontend-config/browserslist-config"
+  ],
+  "dependencies": {
+    "@meddleware/web-utils": "^0.0.9"
+  },
+  "overrides": {
+    "js-beautify": {
+      "editorconfig": "^4.0.1",
+      "glob": "^14.0.6"
+    }
+  }
+}
