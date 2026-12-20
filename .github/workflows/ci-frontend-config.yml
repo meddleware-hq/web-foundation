@@ -62,6 +62,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: node scripts/build-deps.mjs frontend-config
 
+      # A type error fails here, before any test runs; nothing is emitted (the build is its own step).
       - name: Type-check
         run: npm run type-check
 
@@ -69,9 +70,11 @@ jobs:
       - name: Install Chromium (axe helper test)
         run: npx playwright install --with-deps chromium
 
+      # The unit tests; every export is proven by a test, in both directions (the package's CLAUDE.md).
       - name: Test
         run: npm test
 
+      # Emits the files the package publishes (declarations, `dist/`); later steps and the tarball check read them.
       - name: Build
         run: npm run build
 
@@ -109,8 +112,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: node scripts/build-deps.mjs frontend-config
 
+      # The axe helper's test drives a real browser, so Chromium is installed with its system libraries.
       - name: Install Chromium (axe helper test)
         run: npx playwright install --with-deps chromium
 
+      # The declared floor is Node 24: a release that only passes on a newer Node would break consumers who are on the floor.
       - name: Test on the minimum supported Node
         run: npm test

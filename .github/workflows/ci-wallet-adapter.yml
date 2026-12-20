@@ -70,11 +70,13 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: node scripts/build-deps.mjs wallet-adapter
 
+      # A type error fails here, before any test runs; nothing is emitted (the build is its own step).
       - name: Type-check
         run: npm run type-check
 
       - name: Lint (stylelint, eslint + vuejs-a11y, html-validate)
         run: npm run lint
 
+      # The unit tests; every export is proven by a test, in both directions (the package's CLAUDE.md).
       - name: Test
         run: npm test

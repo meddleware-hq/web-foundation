@@ -26,6 +26,7 @@ jobs:
   plan:
     name: Plan (which package this tag releases)
     runs-on: ubuntu-latest
+    # The later jobs take their package, version and CI workflow from here, so the tag is parsed once and in one place.
     outputs:
       package: ${{ steps.plan.outputs.package }}
       version: ${{ steps.plan.outputs.version }}
@@ -41,19 +42,23 @@ jobs:
           set -euo pipefail
           package="${TAG%-v*}"
           version="${TAG##*-v}"
+          # A tag that names no package folder is a typo, and publishing from it would publish nothing useful.
           if [ ! -f "packages/${package}/package.json" ]; then
             echo "::error::tag ${TAG} names no package: there is no packages/${package}/package.json"
             exit 1
           fi
+          # The tag and the manifest must agree, or the wrong number would be published under the right tag's provenance.
           actual=$(node -p "require('./packages/${package}/package.json').version")
           if [ "$actual" != "$version" ]; then
             echo "::error::tag ${TAG} does not match packages/${package}/package.json version ${actual}"
             exit 1
           fi
+          # A private package (the workspace root is one) must never reach a registry.
           if [ "$(node -p "require('./packages/${package}/package.json').private === true")" = true ]; then
             echo "::error::packages/${package} is private and is never published"
             exit 1
           fi
+          # Only a package with a jsr.json is also published to JSR (design-tokens today; the pure-TypeScript ones follow).
           jsr=false
           if [ -f "packages/${package}/jsr.json" ]; then jsr=true; fi
           {
@@ -67,6 +72,7 @@ jobs:
   verify:
     name: Verify (CI is green on this commit)
     needs: plan
+    # The reusable workflow reads workflow runs and compares commits, so its caller must grant exactly that and nothing more.
     permissions:
       actions: read
       contents: read
@@ -81,6 +87,7 @@ jobs:
     permissions:
       contents: read
       id-token: write  # required for OIDC trusted publishing
+    # Commands run in the package's folder (the publish uses its package.json); steps that need the root override this.
     defaults:
       run:
         working-directory: packages/${{ needs.plan.outputs.package }}

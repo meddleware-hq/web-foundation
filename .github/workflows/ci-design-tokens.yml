@@ -82,9 +82,11 @@ jobs:
       - name: JSR dry run (type, slow-type and file checks; nothing is published)
         run: npx --no-install jsr publish --dry-run
 
+      # A type error fails here, before any test runs; nothing is emitted (the build is its own step).
       - name: Type-check
         run: npm run type-check
 
+      # The token files are CSS: the same stylelint rules the apps follow apply to the source of those rules.
       - name: Lint CSS (stylelint)
         run: npm run lint:css
 
@@ -93,7 +95,8 @@ jobs:
         run: |
           npm pack --dry-run --json > pack.json
           node -e "
-            const [p] = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
+            const j = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
+            const p = Array.isArray(j) ? j[0] : Object.values(j)[0] // npm 12 keys the report by package name
             const files = p.files.map((f) => f.path).sort()
             const want = ['package.json', 'src/index.ts', 'src/seasons.css', 'src/tokens.css', 'src/tokens.json', 'LICENSE', 'README.md']
             for (const f of want) if (!files.includes(f)) { console.error('missing from the tarball:', f); process.exit(1) }

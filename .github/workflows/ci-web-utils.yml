@@ -54,12 +54,15 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: npm ci
 
+      # A type error fails here, before any test runs; nothing is emitted (the build is its own step).
       - name: Type-check
         run: npm run type-check
 
+      # The shared lint rules are part of the package's contract: a package that fails them would pass the breakage on to every app.
       - name: Lint JS (eslint)
         run: npm run lint
 
+      # The unit tests; every export is proven by a test, in both directions (the package's CLAUDE.md).
       - name: Test
         run: npm test
 
@@ -95,5 +98,6 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: npm ci
 
+      # The declared floor is Node 24: a release that only passes on a newer Node would break consumers who are on the floor.
       - name: Test on the minimum supported Node
         run: npm test

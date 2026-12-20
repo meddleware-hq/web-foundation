@@ -10,3 +10,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Written by the "Package contents" CI step when it is run by hand.
+pack.json
