@@ -48,13 +48,13 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@meddleware/design-tokens": "^0.1.17",
-    "@meddleware/web-utils": "^0.0.8"
+    "@meddleware/design-tokens": "^0.1.18",
+    "@meddleware/web-utils": "^0.0.9"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@meddleware/eslint-config": "^0.0.6",
-    "@meddleware/frontend-config": "^0.0.22",
+    "@meddleware/eslint-config": "^0.0.7",
+    "@meddleware/frontend-config": "^0.0.23",
     "@playwright/test": "~1.66.0",
     "@resvg/resvg-js": "^2.6.2",
     "@vitejs/plugin-vue": "^6.0.9",
