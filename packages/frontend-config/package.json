@@ -108,7 +108,7 @@
   "dependencies": {
     "@axe-core/playwright": "~4.14.0",
     "@double-great/stylelint-a11y": "^3.8.3",
-    "@meddleware/eslint-config": "^0.0.6",
+    "@meddleware/eslint-config": "^0.0.7",
     "@vue/eslint-config-typescript": "^14.9.0",
     "autoprefixer": "^10.6.2",
     "browserslist-to-esbuild": "^2.1.1",
