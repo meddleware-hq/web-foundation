@@ -1,0 +1,186 @@
+{
+  "name": "@meddleware/frontend-config",
+  "version": "0.0.23",
+  "type": "module",
+  "description": "Shared frontend tooling for Meddleware apps: browser support, ESLint, Stylelint, html-validate, PostCSS, Playwright, axe, screenshots, Lighthouse and the Vite target.",
+  "license": "0BSD",
+  "author": "Meddleware <dev@meddleware.co.uk>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meddleware-hq/frontend-config.git"
+  },
+  "keywords": [
+    "browserslist",
+    "eslint",
+    "stylelint",
+    "html-validate",
+    "playwright",
+    "accessibility",
+    "wcag",
+    "vue"
+  ],
+  "files": [
+    "src",
+    "dist",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "templates",
+    "tsconfig"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./browserslist-config": "./src/browserslist-config.cjs",
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "default": "./src/eslint.js"
+    },
+    "./stylelint": {
+      "types": "./dist/stylelint.d.ts",
+      "default": "./src/stylelint.js"
+    },
+    "./html-validate": {
+      "types": "./dist/html-validate.d.ts",
+      "default": "./src/html-validate.js"
+    },
+    "./postcss": {
+      "types": "./dist/postcss.d.ts",
+      "default": "./src/postcss.js"
+    },
+    "./playwright": {
+      "types": "./dist/playwright.d.ts",
+      "default": "./src/playwright.js"
+    },
+    "./look": {
+      "types": "./dist/look.d.ts",
+      "default": "./src/look.js"
+    },
+    "./axe": {
+      "types": "./dist/axe.d.ts",
+      "default": "./src/axe.js"
+    },
+    "./a11y": {
+      "types": "./dist/a11y.d.ts",
+      "default": "./src/a11y.js"
+    },
+    "./storage": {
+      "types": "./dist/storage.d.ts",
+      "default": "./src/storage.js"
+    },
+    "./shots": {
+      "types": "./dist/shots.d.ts",
+      "default": "./src/shots.js"
+    },
+    "./lighthouserc": {
+      "types": "./dist/lighthouserc.d.ts",
+      "default": "./src/lighthouserc.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./src/vite.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "default": "./src/vitest.js"
+    },
+    "./wallet": {
+      "types": "./dist/wallet.d.ts",
+      "default": "./src/wallet.js"
+    },
+    "./bundle": {
+      "types": "./dist/bundle.d.ts",
+      "default": "./src/bundle.js"
+    },
+    "./csp": {
+      "types": "./dist/csp.d.ts",
+      "default": "./src/csp.js"
+    },
+    "./tsconfig/vue-app.json": "./tsconfig/vue-app.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "~4.14.0",
+    "@double-great/stylelint-a11y": "^3.8.3",
+    "@meddleware/eslint-config": "^0.0.7",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "autoprefixer": "^10.6.2",
+    "browserslist-to-esbuild": "^2.1.1",
+    "eslint-plugin-compat": "^7.0.2",
+    "eslint-plugin-jsdoc": "^65.5.6",
+    "eslint-plugin-vue": "^10.12.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "html-validate-vue": "^9.3.1",
+    "postcss-html": "^2.0.0",
+    "stylelint-config-standard": "^41.0.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "stylelint-no-unsupported-browser-features": "^8.1.2",
+    "typescript-eslint": "^8.73.0",
+    "vue-eslint-parser": "^10.4.1"
+  },
+  "peerDependencies": {
+    "@playwright/test": "~1.66.0",
+    "eslint": "^10.0.0",
+    "html-validate": "^11.0.0",
+    "postcss": "^8.5.0",
+    "stylelint": "^18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "html-validate": {
+      "optional": true
+    },
+    "postcss": {
+      "optional": true
+    },
+    "stylelint": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.66.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "~26.6.5",
+    "browserslist": "^4.29.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.0.0",
+    "html-validate": "^11.17.0",
+    "jsdom": "^31.0.1",
+    "postcss": "^8.5.32",
+    "stylelint": "^18.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "~5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 ChromeAndroid versions",
+    "last 2 Edge versions",
+    "last 2 Firefox versions",
+    "last 2 FirefoxAndroid versions",
+    "last 2 Safari versions",
+    "last 2 iOS versions",
+    "last 2 Samsung versions",
+    "Firefox ESR",
+    "not dead"
+  ],
+  "bin": {
+    "check-prod-bundle": "./src/check-prod-bundle.js",
+    "mw-audit-gate": "./src/audit-gate.js",
+    "mw-third-party-licenses": "./src/third-party-licenses.js",
+    "mw-check-csp-inline": "./src/check-csp-inline.js",
+    "mw-sync": "./src/sync.js",
+    "mw-network-status": "./src/network-status.js"
+  }
+}
