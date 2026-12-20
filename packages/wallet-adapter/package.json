@@ -36,16 +36,16 @@
     "lint:html": "html-validate \"src/**/*.vue\""
   },
   "peerDependencies": {
-    "@meddleware/design-tokens": "^0.1.17",
-    "@meddleware/ui": "^0.1.50",
+    "@meddleware/design-tokens": "^0.1.18",
+    "@meddleware/ui": "^0.1.51",
     "@mysten/sui": "^3.1.1",
     "@mysten/wallet-standard": "^0.22.4",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@meddleware/design-tokens": "^0.1.17",
-    "@meddleware/frontend-config": "^0.0.21",
-    "@meddleware/ui": "^0.1.50",
+    "@meddleware/design-tokens": "^0.1.18",
+    "@meddleware/frontend-config": "^0.0.23",
+    "@meddleware/ui": "^0.1.51",
     "@mysten/sui": "^3.1.1",
     "@mysten/wallet-standard": "^0.22.4",
     "@types/node": "~26.6.5",
@@ -78,7 +78,7 @@
     "extends @meddleware/frontend-config/browserslist-config"
   ],
   "dependencies": {
-    "@meddleware/web-utils": "^0.0.6"
+    "@meddleware/web-utils": "^0.0.9"
   },
   "overrides": {
     "js-beautify": {
