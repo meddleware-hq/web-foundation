@@ -4,7 +4,7 @@
 #
 #   browser:
 #     name: Browser tests
-#     uses: meddleware-hq/frontend/.github/workflows/browser-tests.yml@<commit> # a commit of this repository
+#     uses: meddleware-hq/web-foundation/.github/workflows/browser-tests.yml@<commit> # a commit of this repository
 #     with:
 #       label: Browser tests (routes, tool tabs, accessibility sweep)
 #

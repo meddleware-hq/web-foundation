@@ -7,7 +7,7 @@
   "license": "0BSD",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-hq/frontend.git",
+    "url": "git+https://github.com/meddleware-hq/web-foundation.git",
     "directory": "packages/web-utils"
   },
   "keywords": [

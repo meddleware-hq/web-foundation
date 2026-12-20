@@ -14,7 +14,7 @@
 #     permissions:
 #       actions: read     # read the workflow runs
 #       contents: read    # compare the commit with the default branch
-#     uses: meddleware-hq/frontend/.github/workflows/require-green-ci.yml@<commit> # a commit of this repository
+#     uses: meddleware-hq/web-foundation/.github/workflows/require-green-ci.yml@<commit> # a commit of this repository
 #     with:
 #       workflow: node-ci.yml
 #

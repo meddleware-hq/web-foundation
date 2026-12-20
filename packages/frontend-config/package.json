@@ -7,7 +7,7 @@
   "author": "Meddleware <dev@meddleware.co.uk>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-hq/frontend.git",
+    "url": "git+https://github.com/meddleware-hq/web-foundation.git",
     "directory": "packages/frontend-config"
   },
   "keywords": [

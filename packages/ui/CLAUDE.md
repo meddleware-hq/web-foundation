@@ -191,7 +191,7 @@ Published to npmjs only on `ui-v*` git tags via the repository's `.github/workfl
 
 **JSR is not used for this package.** JSR uses Deno under the hood and does not support Vue SFCs (`.vue` files). The entire component surface of this package depends on Vue SFCs, so there is nothing meaningful to export to JSR.
 
-**One-time setup:** configure a trusted publisher on npmjs.com pointing at `meddleware-hq/frontend` and `npm-publish.yml`.
+**One-time setup:** configure a trusted publisher on npmjs.com pointing at `meddleware-hq/web-foundation` and `npm-publish.yml`.
 
 To release: bump `version` in `package.json`, add a CHANGELOG entry, run `npm run build` to verify, commit, tag (`git tag ui-v0.x.y`), push the tag.
 
