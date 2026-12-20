@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.18] - 2026-12-20
+
+### Changed
+
+- The repository now lives in the `meddleware-hq` GitHub organisation: the package's repository link, the workflow references and the JSR repository link name the new owner. No change to the tokens or the exports.
+- Dependency updates (CI actions and development dependencies).
+
 ## [0.1.17] - 2026-12-10
 
 ### Added
