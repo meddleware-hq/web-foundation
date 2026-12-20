@@ -5,7 +5,8 @@
   "license": "0BSD",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meddleware-hq/design-tokens.git"
+    "url": "git+https://github.com/meddleware-hq/frontend.git",
+    "directory": "packages/design-tokens"
   },
   "type": "module",
   "sideEffects": [

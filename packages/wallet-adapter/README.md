@@ -59,7 +59,7 @@ test and end-to-end builds) is exported from `@meddleware/wallet-adapter/testing
 
 ## Development
 
-The package ships its TypeScript source and has no build. The checks, all run in CI on every push (`.github/workflows/node-ci.yml`):
+The package ships its TypeScript source and has no build. The checks, all run in CI on every push (`.github/workflows/ci-wallet-adapter.yml`):
 
 ```bash
 npm ci                          # install exactly the lockfile

@@ -26,11 +26,11 @@ bindings in Vue templates. Source is `src/index.js` (ESM with JSDoc types; `.d.t
 
 ## Release
 
-Bump `version`, push, tag `v<version>`; `npm-publish.yml` publishes with npm trusted publishing.
+Bump `version`, push, tag `eslint-config-v<version>` (one tag per package: the repository holds seven; the root `npm-publish.yml` reads the package from the tag); `npm-publish.yml` publishes with npm trusted publishing.
 Consumers take `^0.0.x` — an exact pin on 0.0.x — so bump them together. They are `@meddleware/frontend-config`
 (a dependency: its `vueApp({ sui: true })` appends the boundary, which is how the apps and the shared Vue packages
 get it) and `dao-ui`, the one app that imports `suiBoundary` directly. Release frontend-config after this package, then the
-apps on it. CI and the tag workflow run the same `node-ci.yml` (audit, type-check, tests, build, package contents).
+apps on it. CI and the tag workflow run the same `ci-eslint-config.yml` (audit, type-check, tests, build, package contents).
 
 ## Commands
 

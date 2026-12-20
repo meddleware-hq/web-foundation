@@ -1,0 +1,80 @@
+# Node CI for the Sui wallet adapter (type-check, lint and unit tests).
+# One workflow per package, each limited to its own folder and the packages it builds on (its path closure), so a change to `web-utils` does not
+# run the `ui` browser matrix. Every package's check set is the one it had as a repository of its own; only the install moved to the workspace
+# root (`npm ci`, one lockfile) and the commands run from the package folder. A release reads this workflow's green result for the tagged commit
+# (`require-green-ci.yml`) instead of running it again (D191).
+name: Node CI (wallet-adapter)
+
+on:
+  # A manual run on a tag gives a release a green run for its commit when the path filter skipped it (require-green-ci.yml explains).
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/wallet-adapter/**'
+      - 'packages/web-utils/**'
+      - 'packages/design-tokens/**'
+      - 'packages/ui/**'
+      - 'packages/frontend-config/**'
+      - 'packages/eslint-config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-wallet-adapter.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/wallet-adapter/**'
+      - 'packages/web-utils/**'
+      - 'packages/design-tokens/**'
+      - 'packages/ui/**'
+      - 'packages/frontend-config/**'
+      - 'packages/eslint-config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-wallet-adapter.yml'
+
+# Read-only: CI needs nothing but the checkout.
+permissions:
+  contents: read
+
+# No tool may phone home from CI (the fleet's privacy rule; npm, Node and other tools honour it).
+env:
+  DO_NOT_TRACK: "1"
+
+# Commands run from the package folder; `npm ci` overrides this to run at the workspace root, where the lockfile is.
+defaults:
+  run:
+    working-directory: packages/wallet-adapter
+
+jobs:
+  check:
+    name: Type-check & test
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by full commit SHA with the version in a comment (D12).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node 26 is the fleet baseline (D56).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      # `npm ci` installs exactly the lockfile, so CI tests what was reviewed; it runs at the workspace root.
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      # `npm ci` links the workspace packages but does not build them; this builds the ones this package imports, in dependency order, so it
+      # is tested against the siblings of this very commit and not against an older published copy.
+      - name: Build the workspace packages this one builds on
+        working-directory: ${{ github.workspace }}
+        run: node scripts/build-deps.mjs wallet-adapter
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Lint (stylelint, eslint + vuejs-a11y, html-validate)
+        run: npm run lint
+
+      - name: Test
+        run: npm test

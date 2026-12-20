@@ -1,0 +1,103 @@
+# Node CI for the design tokens (the token files, their contrast and CSS contracts, the JSR dry run and the Deno import test).
+# One workflow per package, each limited to its own folder and the packages it builds on (its path closure), so a change to `web-utils` does not
+# run the `ui` browser matrix. Every package's check set is the one it had as a repository of its own; only the install moved to the workspace
+# root (`npm ci`, one lockfile) and the commands run from the package folder. A release reads this workflow's green result for the tagged commit
+# (`require-green-ci.yml`) instead of running it again (D191).
+name: Node CI (design-tokens)
+
+on:
+  # A manual run on a tag gives a release a green run for its commit when the path filter skipped it (require-green-ci.yml explains).
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/design-tokens/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-design-tokens.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/design-tokens/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-design-tokens.yml'
+
+# Read-only: CI needs nothing but the checkout.
+permissions:
+  contents: read
+
+# No tool may phone home from CI (the fleet's privacy rule; npm, Node and other tools honour it).
+env:
+  DO_NOT_TRACK: "1"
+
+# Commands run from the package folder; `npm ci` overrides this to run at the workspace root, where the lockfile is.
+defaults:
+  run:
+    working-directory: packages/design-tokens
+
+jobs:
+  type-check:
+    name: Type-check
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by full commit SHA with the version in a comment (D12).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node 26 is the fleet baseline (D56).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      # `npm ci` installs exactly the lockfile, so CI tests what was reviewed; it runs at the workspace root.
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      # The version in package.json and the one in jsr.json must be the same number, so npm and JSR never disagree.
+      - name: npm and JSR versions match
+        run: npm run check:versions
+
+      - name: Token sync check (tokens.css ↔ tokens.json ↔ index.ts)
+        run: npm run check:sync
+
+      # Every theme × season meets WCAG 2.2 AAA (7:1 for text).
+      - name: Contrast (every theme × season meets WCAG 2.2 AAA, 7:1 for text)
+        run: npm run check:contrast
+
+      - name: CSS contract (custom properties only, no url() beyond the pinned noise overlay)
+        run: npm run check:css
+
+      # The JSR runtime, so the entry-import test can import the built entry under Deno as well as Node.
+      - name: Install Deno (the JSR runtime, for the entry-import test)
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.6
+
+      - name: Check-script tests (including the built entry imported under Node and Deno)
+        env:
+          REQUIRE_DENO: '1'
+        run: npm test
+
+      - name: JSR dry run (type, slow-type and file checks; nothing is published)
+        run: npx --no-install jsr publish --dry-run
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Lint CSS (stylelint)
+        run: npm run lint:css
+
+      # The tarball must hold the token files and the entry, stay small, and nothing else.
+      - name: Package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const [p] = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
+            const files = p.files.map((f) => f.path).sort()
+            const want = ['package.json', 'src/index.ts', 'src/seasons.css', 'src/tokens.css', 'src/tokens.json', 'LICENSE', 'README.md']
+            for (const f of want) if (!files.includes(f)) { console.error('missing from the tarball:', f); process.exit(1) }
+            const extra = files.filter((f) => !f.startsWith('src/') && !['package.json', 'LICENSE', 'README.md', 'CHANGELOG.md'].includes(f))
+            if (extra.length) { console.error('unexpected files in the tarball:', extra); process.exit(1) }
+            if (p.unpackedSize > 200_000) { console.error('tarball unpacked size', p.unpackedSize, 'exceeds 200 kB'); process.exit(1) }
+          "

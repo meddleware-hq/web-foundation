@@ -1,0 +1,98 @@
+# Reads the CI result a release depends on instead of running the same checks a second time (D191, plan step B2).
+#
+# A publish workflow used to start with `uses: ./.github/workflows/node-ci.yml`, which ran the whole CI again on the tagged commit: the five-browser matrix twice for
+# one release (once on the push to main, once on the tag), and GitHub Free allows only 20 concurrent hosted jobs, so the second run mostly queued. The tag is on a commit
+# CI already judged, so this workflow asks GitHub two questions about that commit and runs nothing else:
+#
+#   1. Is the tagged commit on the default branch? (A tag on a side branch is refused: nothing review-able stands behind it.)
+#   2. Has the named CI workflow a successful run for exactly this commit? (The commit hash names the content, so a green run on it is a green run of the tag.)
+#
+# A caller:
+#
+#   verify:
+#     name: Verify (CI is green on this commit)
+#     permissions:
+#       actions: read     # read the workflow runs
+#       contents: read    # compare the commit with the default branch
+#     uses: meddleware-hq/frontend/.github/workflows/require-green-ci.yml@<commit> # a commit of this repository
+#     with:
+#       workflow: node-ci.yml
+#
+# `require: false` makes the job report instead of fail (output `green`), so a repository with one CI workflow can run it itself when there is no green run:
+#
+#   ci:
+#     needs: verify
+#     if: needs.verify.outputs.green != 'true'
+#     uses: ./.github/workflows/node-ci.yml
+#
+# When a commit has no green run (the CI path filter skipped it, or the run was deleted), run the CI workflow by hand on the tag (Actions, the workflow, Run workflow,
+# choose the tag): a manual run is a run for the same commit, and the next attempt of the publish workflow finds it.
+name: Require green CI
+
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: The file name of the CI workflow whose green result is required (for example ci-ui.yml or node-ci.yml).
+        type: string
+        required: true
+      require:
+        description: Fail the job when there is no green run (true), or only report it in the `green` output (false).
+        type: boolean
+        default: true
+    outputs:
+      green:
+        description: "'true' when the tagged commit is on the default branch and the workflow has a successful run for it, otherwise 'false'."
+        value: ${{ jobs.check.outputs.green }}
+
+# Read-only: the job lists workflow runs and compares two commits, nothing more.
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  check:
+    name: Green CI on this commit
+    runs-on: ubuntu-latest
+    outputs:
+      green: ${{ steps.result.outputs.green }}
+    steps:
+      # Everything the script reads comes through the environment, so no input is ever part of the script text.
+      - id: result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          WORKFLOW: ${{ inputs.workflow }}
+          REQUIRE: ${{ inputs.require }}
+        run: |
+          set -euo pipefail
+          green=true
+          reason=""
+
+          # 1. The commit must be reachable from the default branch: `identical` is the tip, `behind` means the commit is an ancestor of it.
+          branch=$(gh api "repos/${REPO}" --jq .default_branch)
+          relation=$(gh api "repos/${REPO}/compare/${branch}...${SHA}" --jq .status)
+          if [ "$relation" != "identical" ] && [ "$relation" != "behind" ]; then
+            green=false
+            reason="the tagged commit ${SHA} is not on ${branch} (it is ${relation} relative to it); merge it first"
+          fi
+
+          # 2. The CI workflow must have a successful run for exactly this commit.
+          if [ "$green" = true ]; then
+            runs=$(gh api "repos/${REPO}/actions/workflows/${WORKFLOW}/runs?head_sha=${SHA}&status=success&per_page=1" --jq .total_count)
+            if [ "$runs" -lt 1 ]; then
+              green=false
+              reason="${WORKFLOW} has no successful run for ${SHA}; wait for it on ${branch}, or run it by hand on the tag (Actions, ${WORKFLOW}, Run workflow)"
+            fi
+          fi
+
+          echo "green=${green}" >> "$GITHUB_OUTPUT"
+          if [ "$green" = true ]; then
+            echo "::notice::${WORKFLOW} is green on ${SHA}, and the commit is on ${branch}: nothing to run again."
+          elif [ "$REQUIRE" = true ]; then
+            echo "::error::${reason}"
+            exit 1
+          else
+            echo "::warning::${reason}"
+          fi

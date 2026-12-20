@@ -301,7 +301,7 @@ How to add or change a token, and what each check guards, is in [`CLAUDE.md`](CL
 
 ## Publishing
 
-CI publishes on `v*` git tags via `.github/workflows/npm-publish.yml` using **npm trusted publishing**
+CI publishes on `design-tokens-v*` git tags via the repository's `.github/workflows/npm-publish.yml` using **npm trusted publishing**
 (OIDC) — no long-lived tokens. Bump `version`, add a `CHANGELOG.md` entry, tag, and push.
 
 ## License

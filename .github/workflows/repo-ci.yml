@@ -1,0 +1,55 @@
+# Checks that belong to the repository as a whole and not to one package (D191): the workflow files themselves, the one lockfile, the one audit, and the rules of the
+# workspace (a package's range for a sibling must admit the sibling's version; the helper scripts' own tests). The per-package checks are in ci-<package>.yml.
+name: Repository CI
+
+on:
+  # Manual runs, like the package workflows, so a release can be given a green run for a commit this workflow skipped.
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Read-only: CI needs nothing but the checkout.
+permissions:
+  contents: read
+
+# No tool may phone home from CI (the fleet's privacy rule; npm, Node and other tools honour it).
+env:
+  DO_NOT_TRACK: "1"
+
+jobs:
+  repo:
+    name: Workflows, lockfile, audit and workspace rules
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by full commit SHA with the version in a comment (D12).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node 26 is the fleet baseline (D56).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      # Workflow syntax and expression check, from a digest-pinned image so the linter itself cannot change underneath us.
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo docker.io/rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -color
+
+      # `npm ci` installs exactly the lockfile, so CI tests what was reviewed.
+      - name: Install dependencies
+        run: npm ci
+
+      # Fails on a missing, extraneous or invalid package (a peer range nobody satisfies), which `npm ci` alone can let through.
+      - name: Dependency tree is valid (peer ranges satisfied)
+        run: npm ls --all >/dev/null
+
+      # High and critical advisories fail unless .github/audit-allowlist.json accepts them with a reason and an expiry (an empty list today). One lockfile, one audit.
+      - name: Audit dependencies
+        run: npx --no-install mw-audit-gate
+
+      # `^0.0.9` admits exactly 0.0.9, so a package that names a sibling must move with it, or the published package would pull the older sibling from the registry.
+      - name: Workspace ranges admit the versions in the tree
+        run: npm run check:ranges
+
+      - name: Workspace helper scripts
+        run: npm run test:scripts

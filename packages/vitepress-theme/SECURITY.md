@@ -17,7 +17,7 @@ rely on.
 
 ## Supply chain
 
-Releases are published from this repository's `npm-publish.yml` with npm trusted publishing (OIDC and provenance); tokens are not
+Releases are published from this repository's root `.github/workflows/npm-publish.yml` with npm trusted publishing (OIDC and provenance); tokens are not
 used. The Vite plugin runs in a consumer's build, so a compromised release could run code there: report anything that suggests
 tampering.
 

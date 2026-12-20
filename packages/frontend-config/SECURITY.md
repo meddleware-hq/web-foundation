@@ -16,7 +16,7 @@ they are not a substitute for manual testing with assistive technology.
 
 ## Supply chain
 
-Releases are published from this repository's `npm-publish.yml` with npm trusted publishing (OIDC and provenance); tokens are not
+Releases are published from this repository's root `.github/workflows/npm-publish.yml` with npm trusted publishing (OIDC and provenance); tokens are not
 used. A compromised release could weaken the lint, accessibility and browser-support gates in every consumer, or run code in their
 build, so report anything that suggests tampering.
 

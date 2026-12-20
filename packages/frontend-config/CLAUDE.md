@@ -33,7 +33,7 @@ Shared frontend tooling, one subpath export per concern (see README). Source is 
 
 ## Release
 
-Bump `version`, push, tag `v<version>`; `npm-publish.yml` publishes with npm trusted publishing after `node-ci.yml` (audit, type-check,
+Bump `version`, push, tag `frontend-config-v<version>` (one tag per package: the repository holds seven; the root `npm-publish.yml` reads the package from the tag); `npm-publish.yml` publishes with npm trusted publishing after `ci-frontend-config.yml` (audit, type-check,
 tests with Chromium, build, package contents) and the `node24-compat` floor job pass. Consumers pin `^0.0.x`, an exact pin on 0.0.x,
 so bump them together.
 
@@ -43,7 +43,7 @@ so bump them together.
 npm ci && npx playwright install chromium   # once; the helper tests need a browser
 npm run type-check && npm test              # what CI checks, short of the build and the tarball check
 npm run build && npm pack --dry-run         # dist/*.d.ts and the tarball's file list
-node src/audit-gate.js                      # the dependency gate
+node src/audit-gate.js                      # the dependency gate (CI runs it once for the whole workspace, at the repository root)
 ```
 
 ## Gotchas
@@ -52,8 +52,8 @@ node src/audit-gate.js                      # the dependency gate
   every app's check fail until it takes the release and runs `mw-sync --write`. While annotating an app before the release, install this
   checkout (`npm install --no-save ../frontend-config`) so its `mw-sync --check` sees the new templates.
 - **Playwright is pinned to 1.64.x** (README, "Peers"): the template's Dependabot ignore of 1.65.x and the peer range move together.
-- **`.github/audit-gate.mjs` is not here any more.** The gate is `src/audit-gate.js` (the `mw-audit-gate` bin) and this repository's CI
-  runs it directly; the nine identical copies in the other shared packages are FU-0196.
+- **`.github/audit-gate.mjs` is not here any more.** The gate is `src/audit-gate.js` (the `mw-audit-gate` bin) and the repository's
+  `repo-ci.yml` runs it once for the whole workspace; the copies the other shared packages kept are gone with the merge (D191).
 
 ## Documentation rules (workspace documentation standard, D144)
 

@@ -16,7 +16,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e     # the gallery in real browsers, every theme × season
 ```
 
-CI runs the same commands on every push and pull request (`.github/workflows/`). A change is ready when they all pass locally.
+CI runs the same commands on every push and pull request that touches this package or one it builds on (`.github/workflows/ci-ui.yml` at the repository root). A change is ready when they all pass locally.
 
 ## Proposing a change
 

@@ -17,7 +17,7 @@ comment defeats them. Anything citing the boundary as a control must say so, and
 
 ## Supply chain
 
-Releases are published from this repository's `npm-publish.yml` with npm trusted publishing (OIDC and
+Releases are published from this repository's root `.github/workflows/npm-publish.yml` with npm trusted publishing (OIDC and
 provenance); tokens are not used. A compromised release could weaken the rules in every consumer's lint run,
 so report anything that suggests tampering.
 

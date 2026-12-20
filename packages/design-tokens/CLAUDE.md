@@ -142,12 +142,12 @@ is opt-in; not importing it means every role uses its primary light/dark fallbac
 
 ## Publishing
 
-Published to both **npmjs** and **JSR** on `v*` git tags using OIDC — no long-lived secrets required.
+Published to both **npmjs** and **JSR** on `design-tokens-v*` git tags using OIDC — no long-lived secrets required.
 
-- **npmjs**: npm trusted publishing (`id-token: write`). One-time setup: configure a trusted publisher on npmjs.com pointing at this repo and `npm-publish.yml`.
-- **JSR**: the lockfile-pinned CLI, `npx --no-install jsr publish`, in its own job; it auto-detects the GitHub Actions OIDC environment. One-time setup: link the GitHub repository to the JSR package in the JSR dashboard. CI runs `npx --no-install jsr publish --dry-run` on every push. JSR carries only `.` and `./tokens.json` (the `publish.include` list in `jsr.json`).
+- **npmjs**: npm trusted publishing (`id-token: write`). One-time setup: configure a trusted publisher on npmjs.com pointing at `meddleware-hq/frontend` and `npm-publish.yml` (the repository's root workflow publishes all seven packages, each from its own tag).
+- **JSR**: the lockfile-pinned CLI, `npx --no-install jsr publish`, in its own job; it auto-detects the GitHub Actions OIDC environment. One-time setup: link the GitHub repository `meddleware-hq/frontend`, directory `packages/design-tokens`, to the JSR package in the JSR dashboard. CI runs `npx --no-install jsr publish --dry-run` on every push. JSR carries only `.` and `./tokens.json` (the `publish.include` list in `jsr.json`).
 
-To release: bump `version` in both `package.json` **and** `jsr.json` (CI's `check:versions` fails when they differ — a stale `jsr.json` makes the JSR publish a silent no-op), add a CHANGELOG entry, commit, tag (`git tag v0.x.y`), push the tag.
+To release: bump `version` in both `package.json` **and** `jsr.json` (CI's `check:versions` fails when they differ — a stale `jsr.json` makes the JSR publish a silent no-op), add a CHANGELOG entry, commit, tag (`git tag design-tokens-v0.x.y`), push the tag.
 
 Licence: 0BSD (`LICENSE`).
 

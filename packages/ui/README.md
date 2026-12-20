@@ -241,9 +241,9 @@ A new component needs a gallery entry, a behaviour test and an axe case (CLAUDE.
 
 ## Publishing
 
-Published to npmjs on `v*` git tags via `.github/workflows/npm-publish.yml` using npm trusted publishing (OIDC) — no long-lived secrets required. The workflow installs dependencies, builds `dist/`, and publishes.
+Published to npmjs on `ui-v*` git tags via the repository's `.github/workflows/npm-publish.yml` using npm trusted publishing (OIDC) — no long-lived secrets required. The workflow installs dependencies, builds `dist/`, and publishes.
 
-To release: bump `version` in `package.json`, add a CHANGELOG entry, run `npm run build` to verify, commit, tag (`git tag v0.x.y`), push the tag.
+To release: bump `version` in `package.json`, add a CHANGELOG entry, run `npm run build` to verify, commit, tag (`git tag ui-v0.x.y`), push the tag.
 
 ## License
 

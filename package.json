@@ -1,0 +1,36 @@
+{
+  "name": "meddleware-frontend",
+  "private": true,
+  "description": "The Meddleware frontend foundation: seven independently versioned packages (design tokens, web utilities, ESLint and frontend config, the Vue component library, the VitePress theme and the Sui wallet adapter) in one npm workspace.",
+  "license": "0BSD",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meddleware-hq/frontend.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/design-tokens",
+    "packages/web-utils",
+    "packages/eslint-config",
+    "packages/frontend-config",
+    "packages/ui",
+    "packages/vitepress-theme",
+    "packages/wallet-adapter"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "type-check": "npm run type-check --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "check:ranges": "node scripts/check-workspace-ranges.mjs",
+    "bump:ranges": "node scripts/bump-workspace-ranges.mjs",
+    "test:scripts": "node --test tests/workspace-ranges.test.mjs tests/build-deps.test.mjs",
+    "build:deps": "node scripts/build-deps.mjs"
+  },
+  "overrides": {
+    "js-beautify": {
+      "editorconfig": "^4.0.1",
+      "glob": "^14.0.6"
+    }
+  }
+}

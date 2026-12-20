@@ -1,0 +1,99 @@
+# Node CI for the framework-free helpers (type-check, lint, unit tests, declarations, tarball contents, Node 24).
+# One workflow per package, each limited to its own folder and the packages it builds on (its path closure), so a change to `web-utils` does not
+# run the `ui` browser matrix. Every package's check set is the one it had as a repository of its own; only the install moved to the workspace
+# root (`npm ci`, one lockfile) and the commands run from the package folder. A release reads this workflow's green result for the tagged commit
+# (`require-green-ci.yml`) instead of running it again (D191).
+name: Node CI (web-utils)
+
+on:
+  # A manual run on a tag gives a release a green run for its commit when the path filter skipped it (require-green-ci.yml explains).
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/web-utils/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-web-utils.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/web-utils/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-web-utils.yml'
+
+# Read-only: CI needs nothing but the checkout.
+permissions:
+  contents: read
+
+# No tool may phone home from CI (the fleet's privacy rule; npm, Node and other tools honour it).
+env:
+  DO_NOT_TRACK: "1"
+
+# Commands run from the package folder; `npm ci` overrides this to run at the workspace root, where the lockfile is.
+defaults:
+  run:
+    working-directory: packages/web-utils
+
+jobs:
+  check:
+    name: Type-check & test
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by full commit SHA with the version in a comment (D12).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node 26 is the fleet baseline (D56).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      # `npm ci` installs exactly the lockfile, so CI tests what was reviewed; it runs at the workspace root.
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Lint JS (eslint)
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # Declarations: the package ships `src/` and the generated `dist/*.d.ts`.
+      - name: Build declarations
+        run: npm run build
+
+      # The tarball must hold the files consumers need and nothing else (source, declarations, manifest, licence, readme): a stray file would publish whatever it contains.
+      - name: Package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const j = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
+            const p = Array.isArray(j) ? j[0] : Object.values(j)[0] // npm 12 keys the report by package name
+            const files = p.files.map((f) => f.path)
+            for (const f of ['src/index.ts', 'dist/index.d.ts', 'package.json']) if (!files.includes(f)) { console.error('missing from the tarball:', f); process.exit(1) }
+            const stray = files.filter((f) => !/^(src\\/|dist\\/|package\\.json\$|LICENSE\$|README\\.md\$|CHANGELOG\\.md\$|SECURITY\\.md\$)/.test(f))
+            if (stray.length) { console.error('unexpected files in the tarball:', stray); process.exit(1) }
+          "
+
+  # The minimum supported Node: the unit tests must also pass on Node 24.
+  node24-compat:
+    name: Node 24 compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      - name: Test on the minimum supported Node
+        run: npm test

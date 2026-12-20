@@ -187,13 +187,13 @@ The build uses Vite in library mode with `preserveModules`: one JS module per so
 
 ## Publishing
 
-Published to npmjs only on `v*` git tags via `.github/workflows/npm-publish.yml` using OIDC trusted publishing — no long-lived secrets required.
+Published to npmjs only on `ui-v*` git tags via the repository's `.github/workflows/npm-publish.yml` using OIDC trusted publishing — no long-lived secrets required.
 
 **JSR is not used for this package.** JSR uses Deno under the hood and does not support Vue SFCs (`.vue` files). The entire component surface of this package depends on Vue SFCs, so there is nothing meaningful to export to JSR.
 
-**One-time setup:** configure a trusted publisher on npmjs.com pointing at this repository and `npm-publish.yml`.
+**One-time setup:** configure a trusted publisher on npmjs.com pointing at `meddleware-hq/frontend` and `npm-publish.yml`.
 
-To release: bump `version` in `package.json`, add a CHANGELOG entry, run `npm run build` to verify, commit, tag (`git tag v0.x.y`), push the tag.
+To release: bump `version` in `package.json`, add a CHANGELOG entry, run `npm run build` to verify, commit, tag (`git tag ui-v0.x.y`), push the tag.
 
 ## License
 

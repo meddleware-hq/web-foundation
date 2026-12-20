@@ -15,7 +15,7 @@ npx playwright install chromium
 npm run test:e2e     # the fixture site, WCAG 2.2 AA and AAA in every colour mode × season
 ```
 
-CI runs the same commands on every push and pull request (`.github/workflows/`). A change is ready when they all pass locally.
+CI runs the same commands on every push and pull request that touches this package or one it builds on (`.github/workflows/ci-vitepress-theme.yml` at the repository root). A change is ready when they all pass locally.
 
 ## Proposing a change
 

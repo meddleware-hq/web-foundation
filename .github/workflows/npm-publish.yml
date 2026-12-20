@@ -1,0 +1,168 @@
+# Publishes ONE package of this repository to npmjs (and to JSR when the package has a jsr.json) on a tag named `<package>-v<version>`, for example `ui-v0.1.52`.
+#
+# One repository holds seven packages, so a bare `v0.1.52` would name no package: the tag carries the package directory (packages/<package>) and the version. The `plan`
+# job reads the tag, refuses one that disagrees with the package's own package.json, and tells the later jobs which package and which CI workflow stand behind it.
+# `verify` then reads that package's CI result for the tagged commit (require-green-ci.yml) instead of running the checks a second time (D191).
+# Authentication is npm OIDC trusted publishing, no long-lived NPM_TOKEN; npm binds each package's trusted publisher to THIS repository and THIS workflow file name, so
+# renaming this file or moving it needs `python3 scripts/npm-trust-publishers.py --apply` again (workspace repository). The release steps are in the workspace's
+# PUBLISHING.md: tag the foundation packages in dependency order, wait for this workflow, and re-run the failed job if Sigstore answers 500 or 409 (transient).
+name: Publish (npm)
+
+on:
+  push:
+    tags:
+      - '*-v[0-9]*'
+
+# Read-only by default; only the publish jobs are granted an OIDC token.
+permissions:
+  contents: read
+
+# No tool may phone home from CI (the fleet's privacy rule).
+env:
+  DO_NOT_TRACK: "1"
+
+jobs:
+  # Which package, which version, which CI workflow, and whether JSR is published as well.
+  plan:
+    name: Plan (which package this tag releases)
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.plan.outputs.package }}
+      version: ${{ steps.plan.outputs.version }}
+      ci: ${{ steps.plan.outputs.ci }}
+      jsr: ${{ steps.plan.outputs.jsr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The tag comes through the environment, never into the script text. `<package>-v<version>`: the package is everything before the last `-v`.
+      - id: plan
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          package="${TAG%-v*}"
+          version="${TAG##*-v}"
+          if [ ! -f "packages/${package}/package.json" ]; then
+            echo "::error::tag ${TAG} names no package: there is no packages/${package}/package.json"
+            exit 1
+          fi
+          actual=$(node -p "require('./packages/${package}/package.json').version")
+          if [ "$actual" != "$version" ]; then
+            echo "::error::tag ${TAG} does not match packages/${package}/package.json version ${actual}"
+            exit 1
+          fi
+          if [ "$(node -p "require('./packages/${package}/package.json').private === true")" = true ]; then
+            echo "::error::packages/${package} is private and is never published"
+            exit 1
+          fi
+          jsr=false
+          if [ -f "packages/${package}/jsr.json" ]; then jsr=true; fi
+          {
+            echo "package=${package}"
+            echo "version=${version}"
+            echo "ci=ci-${package}.yml"
+            echo "jsr=${jsr}"
+          } >> "$GITHUB_OUTPUT"
+
+  # The package's CI workflow must be green on the tagged commit before any registry is touched.
+  verify:
+    name: Verify (CI is green on this commit)
+    needs: plan
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/require-green-ci.yml
+    with:
+      workflow: ${{ needs.plan.outputs.ci }}
+
+  publish-npm:
+    name: npmjs (@meddleware/${{ needs.plan.outputs.package }})
+    needs: [plan, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # required for OIDC trusted publishing
+    defaults:
+      run:
+        working-directory: packages/${{ needs.plan.outputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          # The registry URL makes setup-node write the .npmrc that npm's OIDC trusted publishing uses.
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing (OIDC) requires npm >= 11.5.1. The npm bundled with Node changes with every Node release, so the
+      # version is pinned (D12) and is the same in every repo's publish job.
+      - name: Upgrade npm for trusted publishing
+        run: npm install -g npm@11.20.0
+      # The lockfile is at the workspace root, so the install runs there.
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+      # The sibling packages this one imports are built first (the workspace links them but does not build them).
+      - name: Build the workspace packages this one builds on
+        working-directory: ${{ github.workspace }}
+        env:
+          PACKAGE: ${{ needs.plan.outputs.package }}
+        run: node scripts/build-deps.mjs "$PACKAGE"
+      # The package is built again here: the verify job's workspace is not shared with this one, and `dist/` is what is published.
+      - name: Build
+        run: npm run build --if-present
+
+      - name: Publish to npmjs (OIDC, idempotent)
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          NAME=$(node -p "require('./package.json').name")
+          # The registry URL encodes the scope's slash.
+          ENC=$(printf '%s' "$NAME" | sed 's#/#%2f#')
+          # Check the registry directly — `npm view` can transiently miss a freshly
+          # first-published version and then attempt a re-publish. A 200 means it's live.
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${ENC}/${VERSION}")" = "200" ]; then
+            echo "::notice::${NAME} ${VERSION} already published to npmjs — skipping."
+          else
+            # Publish, but treat a "version already exists" error as success so a
+            # manually-published version (or a registry race) leaves the job green.
+            # --provenance links the published version to this workflow run (Sigstore).
+            set +e; OUT=$(npm publish --provenance --access public 2>&1); RC=$?; set -e
+            printf '%s\n' "$OUT"
+            if [ "$RC" -ne 0 ]; then
+              if printf '%s' "$OUT" | grep -qiE 'cannot publish over|previously published|EPUBLISHCONFLICT'; then
+                echo "::notice::${NAME} ${VERSION} already published — treating as success."
+              else
+                exit "$RC"
+              fi
+            fi
+          fi
+
+  # JSR in its own job, so the npm job's OIDC token is never in scope of the JSR CLI (and the reverse). Only for a package that has a jsr.json.
+  publish-jsr:
+    name: JSR (@meddleware/${{ needs.plan.outputs.package }})
+    if: ${{ needs.plan.outputs.jsr == 'true' }}
+    needs: [plan, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # JSR OIDC
+    defaults:
+      run:
+        working-directory: packages/${{ needs.plan.outputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      # The JSR CLI is a pinned devDependency of the package; it installs with the workspace.
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+      # Idempotent like the npm job: re-running a release never fails because a version is already live.
+      - name: Publish to JSR (OIDC, idempotent)
+        env:
+          PACKAGE: ${{ needs.plan.outputs.package }}
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          if curl -sf "https://api.jsr.io/scopes/meddleware/packages/${PACKAGE}/versions/${VERSION}" > /dev/null; then
+            echo "::notice::${PACKAGE} ${VERSION} already published to JSR — skipping"
+          else
+            npx --no-install jsr publish
+          fi

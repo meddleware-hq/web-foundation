@@ -146,7 +146,7 @@ npx --no-install mw-audit-gate                             # the dependency gate
 GRPC_TESTNET=1 npm run test:integration                    # reads a real full node; needs a funded throwaway key (README, Development)
 ```
 
-There is no `build` script: the package ships TypeScript source. Release: tag `vX.Y.Z`; `npm-publish.yml` publishes with trusted publishing (PUBLISHING.md in the workspace).
+There is no `build` script: the package ships TypeScript source. Release: tag `wallet-adapter-vX.Y.Z` (one tag per package: the repository holds seven); the root `npm-publish.yml` publishes with trusted publishing (PUBLISHING.md in the workspace).
 
 ## Gotchas
 

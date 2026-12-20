@@ -21,7 +21,7 @@ A consumer that disables the lint rules, or builds a URL by hand, is outside the
 
 ## Supply chain
 
-Releases are published from this repository's `npm-publish.yml` with npm trusted publishing (OIDC and provenance); tokens are not
+Releases are published from this repository's root `.github/workflows/npm-publish.yml` with npm trusted publishing (OIDC and provenance); tokens are not
 used. A compromised release would run in every frontend, so report anything that suggests tampering.
 
 ## Supported versions

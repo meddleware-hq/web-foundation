@@ -12,7 +12,7 @@ npm run type-check
 npm run lint
 ```
 
-CI runs the same commands on every push and pull request (`.github/workflows/`). A change is ready when they all pass locally.
+CI runs the same commands on every push and pull request that touches this package or one it builds on (`.github/workflows/ci-design-tokens.yml` at the repository root). A change is ready when they all pass locally.
 
 ## Proposing a change
 

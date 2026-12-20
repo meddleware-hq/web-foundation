@@ -1,0 +1,116 @@
+# Node CI for the shared frontend tooling (type-check, unit tests with a real Chromium for the axe helper, declarations, tarball contents, Node 24).
+# One workflow per package, each limited to its own folder and the packages it builds on (its path closure), so a change to `web-utils` does not
+# run the `ui` browser matrix. Every package's check set is the one it had as a repository of its own; only the install moved to the workspace
+# root (`npm ci`, one lockfile) and the commands run from the package folder. A release reads this workflow's green result for the tagged commit
+# (`require-green-ci.yml`) instead of running it again (D191).
+name: Node CI (frontend-config)
+
+on:
+  # A manual run on a tag gives a release a green run for its commit when the path filter skipped it (require-green-ci.yml explains).
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/frontend-config/**'
+      - 'packages/eslint-config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-frontend-config.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/frontend-config/**'
+      - 'packages/eslint-config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci-frontend-config.yml'
+
+# Read-only: CI needs nothing but the checkout.
+permissions:
+  contents: read
+
+# No tool may phone home from CI (the fleet's privacy rule; npm, Node and other tools honour it).
+env:
+  DO_NOT_TRACK: "1"
+
+# Commands run from the package folder; `npm ci` overrides this to run at the workspace root, where the lockfile is.
+defaults:
+  run:
+    working-directory: packages/frontend-config
+
+jobs:
+  check:
+    name: Type-check & test
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned by full commit SHA with the version in a comment (D12).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node 26 is the fleet baseline (D56).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      # `npm ci` installs exactly the lockfile, so CI tests what was reviewed; it runs at the workspace root.
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      # `npm ci` links the workspace packages but does not build them; this builds the ones this package imports, in dependency order, so it
+      # is tested against the siblings of this very commit and not against an older published copy.
+      - name: Build the workspace packages this one builds on
+        working-directory: ${{ github.workspace }}
+        run: node scripts/build-deps.mjs frontend-config
+
+      - name: Type-check
+        run: npm run type-check
+
+      # The axe helper's test drives a real Chromium.
+      - name: Install Chromium (axe helper test)
+        run: npx playwright install --with-deps chromium
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # The tarball must hold the files consumers need and nothing else (source, declarations, templates, tsconfig fragments, manifest): a stray file would publish whatever it contains.
+      - name: Package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const j = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))
+            const p = Array.isArray(j) ? j[0] : Object.values(j)[0] // npm 12 keys the report by package name
+            const files = p.files.map((f) => f.path)
+            for (const f of ['src/index.js', 'src/browserslist-config.cjs', 'src/check-prod-bundle.js', 'src/sync.js', 'src/csp.js', 'templates/dockerignore', 'tsconfig/vue-app.json', 'dist/index.d.ts', 'package.json']) if (!files.includes(f)) { console.error('missing from the tarball:', f); process.exit(1) }
+            const stray = files.filter((f) => !/^(src\\/|dist\\/|templates\\/|tsconfig\\/|package\\.json\$|LICENSE\$|README\\.md\$|CHANGELOG\\.md\$|SECURITY\\.md\$)/.test(f))
+            if (stray.length) { console.error('unexpected files in the tarball:', stray); process.exit(1) }
+          "
+
+  # The minimum supported Node: the unit tests must also pass on Node 24.
+  node24-compat:
+    name: Node 24 compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: ${{ github.workspace }}
+        run: npm ci
+
+      # `npm ci` links the workspace packages but does not build them; this builds the ones this package imports, in dependency order, so it
+      # is tested against the siblings of this very commit and not against an older published copy.
+      - name: Build the workspace packages this one builds on
+        working-directory: ${{ github.workspace }}
+        run: node scripts/build-deps.mjs frontend-config
+
+      - name: Install Chromium (axe helper test)
+        run: npx playwright install --with-deps chromium
+
+      - name: Test on the minimum supported Node
+        run: npm test

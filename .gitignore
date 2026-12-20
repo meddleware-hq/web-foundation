@@ -1,0 +1,12 @@
+# Files git must never track in this repository: installed dependencies and build output are recreated from the lockfile and the sources.
+# Each package keeps its own .gitignore for the entries that only it needs (its build output, its test results).
+node_modules/
+dist/
+test-results/
+playwright-report/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example

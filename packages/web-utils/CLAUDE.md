@@ -31,7 +31,7 @@ formatters of roadmap-site. A consumer deletes its copy and imports from here.
 
 ## Release
 
-Bump `version`, push, tag `v<version>`; `npm-publish.yml` publishes with npm trusted publishing after `node-ci.yml` (audit, type-check,
+Bump `version`, push, tag `web-utils-v<version>` (one tag per package: the repository holds seven; the root `npm-publish.yml` reads the package from the tag); `npm-publish.yml` publishes with npm trusted publishing after `ci-web-utils.yml` (audit, type-check,
 lint, tests, build, package contents) and the `node24-compat` floor job pass. Consumers pin `^0.0.x`, an exact pin on 0.0.x, so
 bump them together.
 
@@ -40,7 +40,7 @@ bump them together.
 ```bash
 npm ci && npm run type-check && npm run lint && npm test   # what CI checks, short of the build and the tarball check
 npm run build && npm pack --dry-run                        # dist/*.d.ts and the tarball's file list
-node .github/audit-gate.mjs                                # the dependency gate (an exact copy of design-tokens' file, FU-0196)
+npx --no-install mw-audit-gate                             # the dependency gate (run at the repository root, one audit for the one lockfile)
 ```
 
 ## Documentation rules (workspace documentation standard, D144)

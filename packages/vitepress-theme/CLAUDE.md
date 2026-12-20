@@ -43,8 +43,8 @@ page, plus a landmark smoke test. Add an element there when the theme gains styl
 
 ## Release
 
-Version, CHANGELOG and lockfile are bumped by the release tooling. Push, tag `v<version>`; `npm-publish.yml` publishes with npm trusted
-publishing after `node-ci.yml` (lint, tests, build, the five-browser gate, package contents) and the `node24-compat` job pass. Consumers
+Version, CHANGELOG and lockfile are bumped by the release tooling. Push, tag `vitepress-theme-v<version>` (one tag per package: the repository holds seven; the root `npm-publish.yml` reads the package from the tag); `npm-publish.yml` publishes with npm trusted
+publishing after `ci-vitepress-theme.yml` (lint, tests, build, the five-browser gate, package contents) and the `node24-compat` job pass. Consumers
 pin `^0.0.x`, an exact pin on 0.0.x, so bump them together.
 
 ## Commands

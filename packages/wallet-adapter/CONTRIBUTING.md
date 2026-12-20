@@ -15,7 +15,7 @@ npx --no-install mw-audit-gate   # the dependency gate
 GRPC_TESTNET=1 npm run test:integration
 ```
 
-CI runs the same commands on every push and pull request (`.github/workflows/`). A change is ready when they all pass locally.
+CI runs the same commands on every push and pull request that touches this package or one it builds on (`.github/workflows/ci-wallet-adapter.yml` at the repository root). A change is ready when they all pass locally.
 
 ## Proposing a change
 

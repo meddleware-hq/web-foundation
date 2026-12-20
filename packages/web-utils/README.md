@@ -69,7 +69,7 @@ npm run type-check   # tsc --noEmit over src/ and tests/
 npm run lint         # eslint (typescript-eslint recommended)
 npm test             # 102 tests, plain Node (no jsdom): every export in both directions
 npm run build        # dist/*.d.ts
-node .github/audit-gate.mjs   # the dependency gate
+npx --no-install mw-audit-gate   # the dependency gate (at the repository root)
 npm pack --dry-run   # what the tarball would contain
 ```
 
