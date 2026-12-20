@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.24] - 2026-12-20
+
 ### Added
 
 - `meddlewareApp` defines `import.meta.env.VITE_APP_VERSION` as the app's package.json `version`, for `UiVersionBadge`.
+
+### Changed
+
+- Published from the GitHub repository `meddleware-hq/web-foundation` (the seven foundation repositories became packages of one workspace): the registry's repository link and the release signature follow. No code change.
 
 ## [0.0.23] - 2026-12-19
 

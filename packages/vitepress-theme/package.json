@@ -1,6 +1,6 @@
 {
   "name": "@meddleware/vitepress-theme",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "type": "module",
   "description": "The Meddleware VitePress theme and config: the default theme mapped onto the design tokens (colour mode, seasons, WCAG AAA contrast), a footer, and a shared site config.",
   "license": "0BSD",
@@ -62,16 +62,16 @@
     "shots": "SHOTS=1 playwright test"
   },
   "peerDependencies": {
-    "@meddleware/design-tokens": "^0.1.18",
-    "@meddleware/ui": "^0.1.51",
+    "@meddleware/design-tokens": "^0.1.19",
+    "@meddleware/ui": "^0.1.52",
     "typescript": ">=5.0.0",
     "vitepress": "2.0.0-alpha.21",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@meddleware/design-tokens": "^0.1.18",
-    "@meddleware/frontend-config": "^0.0.23",
-    "@meddleware/ui": "^0.1.51",
+    "@meddleware/design-tokens": "^0.1.19",
+    "@meddleware/frontend-config": "^0.0.24",
+    "@meddleware/ui": "^0.1.52",
     "@playwright/test": "~1.66.0",
     "@types/node": "~26.6.5",
     "@vue/eslint-config-typescript": "^14.9.0",

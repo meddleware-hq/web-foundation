@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.10] - 2026-12-20
+
 ### Added
 
 - Published to JSR as well as npm (`jsr.json`, a `check:versions` script and a JSR dry run in CI); `MONTHS` and `WEEKDAYS` got explicit `string[]` types, which JSR requires of the public API.
+
+### Changed
+
+- Published from the GitHub repository `meddleware-hq/web-foundation` (the seven foundation repositories became packages of one workspace): the registry's repository link and the release signature follow. No code change.
 
 ## [0.0.9] - 2026-12-19
 

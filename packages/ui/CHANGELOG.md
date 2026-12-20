@@ -5,9 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.52] - 2026-12-20
+
 ### Added
 
 - `UiVersionBadge`: the app's version, the network and, for an app with an on-chain package, its generation, version and package id (copyable, with an optional explorer link). Display only; made for `AppToolShell`'s `footer-note` slot.
+
+### Changed
+
+- Published from the GitHub repository `meddleware-hq/web-foundation` (the seven foundation repositories became packages of one workspace): the registry's repository link and the release signature follow. No code change.
 
 ## [0.1.51] - 2026-12-19
 
