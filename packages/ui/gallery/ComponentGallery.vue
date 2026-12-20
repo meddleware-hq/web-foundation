@@ -8,7 +8,7 @@ import {
   SidebarGroup, SidebarItem, StatusWidget, UiActivityFeed, UiActivityItem, UiAmount, UiAppShell, UiBadge, UiButton, UiCard,
   UiCheckField, UiCodeBlock, UiCopyButton, UiExportButton, UiDataTable, UiDateTimeField, UiDialog, UiEmptyState, UiFieldHint, UiFormField,
   UiLiveStatus, UiMeter, UiNotice, UiPager, UiPanel, UiRoleGuide, UiSegmentedControl, UiSelect, UiSelectField, UiStatGrid, UiStatRow,
-  UiFileField, UiStatusBar, UiStatusDot, UiStepper, UiTabPanel, UiTextField, UiToolIntro, UiToolbar, UiToolbarButton, useColorMode,
+  UiFileField, UiStatusBar, UiStatusDot, UiStepper, UiTabPanel, UiTextField, UiToolIntro, UiToolbar, UiToolbarButton, UiVersionBadge, useColorMode,
 } from '../src/index'
 
 const props = defineProps<{
@@ -188,6 +188,9 @@ const symbol = ref('')
           <!-- The status dots and the widget (its fetch is faked in main.ts, so it settles into a state the sweeps can measure). -->
           <UiStatusDot status="operational" /><UiStatusDot status="degraded" /><UiStatusDot status="down" size="md" /><UiStatusDot status="unknown" />
           <StatusWidget api-url="/status.json" href="https://status.example.org" />
+          <!-- The version line of an app with an on-chain package, and one without. -->
+          <UiVersionBadge app-version="0.0.59" network="testnet" :chain="{ generation: 1, version: 1, packageId: address, toolchain: '1.85.2', explorerUrl: 'https://suiscan.xyz/testnet/object/0x1' }" />
+          <UiVersionBadge app-version="0.0.59" />
         </section>
 
         <!-- The form controls, each with a label, a hint or an error where it has them: the 3:1 control edge is checked on these. -->

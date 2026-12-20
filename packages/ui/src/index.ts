@@ -71,6 +71,8 @@ export { default as UiAppShell } from './components/UiAppShell.vue'
 // status bar, and activity feed. Design-token driven, scoped styles.
 export { default as UiPanel } from './components/UiPanel.vue'
 export { default as UiBadge } from './components/UiBadge.vue'
+export { default as UiVersionBadge } from './components/UiVersionBadge.vue'
+export type { VersionBadgeChain } from './components/UiVersionBadge.vue'
 export type { BadgeTone } from './components/UiBadge.vue'
 export { default as UiToolbar } from './components/UiToolbar.vue'
 export type { ToolbarAction } from './components/UiToolbar.vue'

@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Added
+
+- `UiVersionBadge`: the app's version, the network and, for an app with an on-chain package, its generation, version and package id (copyable, with an optional explorer link). Display only; made for `AppToolShell`'s `footer-note` slot.
+
 ## [0.1.51] - 2026-12-19
 
 ### Changed
