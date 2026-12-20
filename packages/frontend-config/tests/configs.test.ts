@@ -2,6 +2,8 @@
  * Tests for the two configuration builders apps call: `meddlewareApp` (the Vite config, `src/vite.js`) and `vueTestConfig` (the Vitest
  * config, `src/vitest.js`): what each adds, what a repository can override, and that an override extends rather than replaces.
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { meddlewareApp } from '../src/vite.js'
 import { inlineMeddleware, vueTestConfig } from '../src/vitest.js'
@@ -21,6 +23,14 @@ describe('meddlewareApp', () => {
     expect(cfg.build.rollupOptions.input).toEqual({ main: 'index.html' })
     expect(cfg.build.target).toBeDefined()
     expect(cfg.optimizeDeps).toBeUndefined()
+  })
+  // The app's version is baked into the build, so a page can show it; an app's own `define` of the key wins.
+  it('defines VITE_APP_VERSION from the version of the package being built', () => {
+    const cfg = meddlewareApp({ plugins: [] })(env) as any
+    const { version } = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8'))
+    expect(cfg.define['import.meta.env.VITE_APP_VERSION']).toBe(JSON.stringify(version))
+    const own = meddlewareApp({ plugins: [], config: { define: { 'import.meta.env.VITE_APP_VERSION': '"x"' } } })(env) as any
+    expect(own.define['import.meta.env.VITE_APP_VERSION']).toBe('"x"')
   })
   it('refuses VITE_E2E outside the e2e mode', () => {
     // The variable is set for this case only and removed in `finally`, so it cannot leak into the other tests.

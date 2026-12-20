@@ -98,6 +98,19 @@ export function assertE2eOnlyInE2eMode(mode, env = process.env) {
 }
 
 /**
+ * The `version` of the app being built (its own package.json, in the directory Vite runs from).
+ * @returns {string} the version, or `0.0.0` when the file or the field is missing (a build must not fail for a missing label)
+ */
+function appVersion() {
+  try {
+    const { version } = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8'))
+    return typeof version === 'string' ? version : '0.0.0'
+  } catch {
+    return '0.0.0'
+  }
+}
+
+/**
  * The Vite configuration every Meddleware tool app shares: the browserslist build target, the colour mode and season before first paint
  * ({@link themeInit}), the e2e-build guard ({@link assertE2eOnlyInE2eMode}), and `@meddleware/wallet-adapter` excluded from dependency
  * pre-bundling. The wallet adapter ships TS and `.vue` source and holds the shared wallet singleton; pre-bundling would put its TS in
@@ -114,7 +127,7 @@ export function assertE2eOnlyInE2eMode(mode, env = process.env) {
  * @param {'light' | 'dark' | 'system'} [options.theme] The mode a first visit gets (default `dark`, the brand default).
  * @param {boolean} [options.wallet] The app uses `@meddleware/wallet-adapter` (default true): keep it out of pre-bundling.
  * @param {string} [options.name] The app's name for the web manifest (default `Meddleware`).
- * @param {import('vite').UserConfig} [options.config] Anything else (`base`, `build.rollupOptions`, `server` …); `build` is merged.
+ * @param {import('vite').UserConfig} [options.config] Anything else (`base`, `build.rollupOptions`, `server` …); `build` is merged. It also defines `import.meta.env.VITE_APP_VERSION` as the app's package.json `version` (a `define` of the same key in `config` wins).
  * @returns {import('vite').UserConfigFnObject}
  */
 export function meddlewareApp({ plugins, theme = 'dark', wallet = true, name, config = {} }) {
@@ -122,6 +135,8 @@ export function meddlewareApp({ plugins, theme = 'dark', wallet = true, name, co
     assertE2eOnlyInE2eMode(mode)
     return {
       ...config,
+      // The app's own version, so a page can print what the visitor is running (`import.meta.env.VITE_APP_VERSION`, for `UiVersionBadge`).
+      define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion()), ...config.define },
       build: { target: viteTarget(), ...config.build },
       plugins: [...plugins, themeInit({ default: theme }), brandIcons({ name })],
       ...(wallet ? { optimizeDeps: { ...config.optimizeDeps, exclude: ['@meddleware/wallet-adapter', ...(config.optimizeDeps?.exclude ?? [])] } } : {}),
