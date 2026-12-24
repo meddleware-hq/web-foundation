@@ -144,8 +144,11 @@ jobs:
   # JSR in its own job, so the npm job's OIDC token is never in scope of the JSR CLI (and the reverse). Only for a package that has a jsr.json.
   publish-jsr:
     name: JSR (@meddleware/${{ needs.plan.outputs.package }})
-    if: ${{ needs.plan.outputs.jsr == 'true' }}
     needs: [plan, verify]
+    # Both conditions, written out: the read proved the commit green (verify fails otherwise, so `success()` is false) AND the package has a jsr.json. There is no CI
+    # fallback job here, unlike the single-package repositories: the CI workflow is chosen per tag, and `uses:` cannot be an expression; a commit the path filter skipped
+    # is given a green run by a manual run of its CI workflow on the tag (require-green-ci.yml explains).
+    if: ${{ success() && needs.plan.outputs.jsr == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

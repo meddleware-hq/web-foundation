@@ -15,3 +15,5 @@ This file records changes to the repository as a whole (its workflows, scripts a
 - `browser-tests.yml` (the reusable five-browser job) moved here from `frontend-config`, with a new `prepare` input for workspaces.
 - `@meddleware/ui` builds the design-tokens notice into `dist/design-tokens/` instead of `dist/node_modules/@meddleware/design-tokens/` (the workspace links the package
   instead of installing it); every import in `dist/` resolves and the tarball holds the same number of files.
+- `npm-publish.yml`: the JSR job's condition is written out (`success()` and a jsr.json), so it runs only when the read proved the commit green and the package
+  is on JSR; the comment says why this repository has no CI fallback job.
