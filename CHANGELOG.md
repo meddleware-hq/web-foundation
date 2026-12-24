@@ -4,6 +4,8 @@ This file records changes to the repository as a whole (its workflows, scripts a
 
 ## Unreleased
 
+- `require-green-ci.yml` now fails the job for a tag on a commit that is not on the default branch, whatever `require` says: with `require: false` the callers'
+  fallback ran the CI on the tag and released the unmerged commit when it passed (workspace FU-0361). `tests/require-green-ci.test.mjs` runs the step offline.
 - The seven foundation packages (`design-tokens`, `web-utils`, `eslint-config`, `frontend-config`, `ui`, `vitepress-theme`, `wallet-adapter`) moved into this one
   repository as an npm workspace, each with its full history and its release tags renamed to `<package>-v<version>` (D191). They were separate repositories until
   now; the old repositories are archived once the first release from here is verified.

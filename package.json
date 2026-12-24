@@ -24,7 +24,7 @@
     "test": "npm test --workspaces --if-present",
     "check:ranges": "node scripts/check-workspace-ranges.mjs",
     "bump:ranges": "node scripts/bump-workspace-ranges.mjs",
-    "test:scripts": "node --test tests/workspace-ranges.test.mjs tests/build-deps.test.mjs",
+    "test:scripts": "node --test tests/workspace-ranges.test.mjs tests/build-deps.test.mjs tests/require-green-ci.test.mjs",
     "build:deps": "node scripts/build-deps.mjs"
   },
   "overrides": {

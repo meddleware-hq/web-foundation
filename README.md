@@ -29,7 +29,7 @@ npm test -w @meddleware/ui
 npm run build                       # every package that has a build, in dependency order
 npm run check:ranges                # a package's range for a sibling must admit the sibling's version in the tree
 npm run bump:ranges                 # move those ranges after a version change
-npm run test:scripts                # the tests of the two helper scripts
+npm run test:scripts                # the tests of the helper scripts and of the shared green-CI read
 ```
 
 A package's own commands (type-check, lint, test, build, e2e) are in its `package.json` and its `CLAUDE.md`; run them from its folder or with `-w`.
@@ -54,7 +54,7 @@ packages/<name>/                one package: its own README, CHANGELOG, CLAUDE.m
 .github/workflows/require-green-ci.yml  reusable: a release reads the CI result for its commit instead of running it again
 .github/workflows/npm-publish.yml   the one release workflow
 scripts/                        the workspace's own tools (range check, range bump, dependency build order)
-tests/                          the tests of those tools
+tests/                          the tests of those tools and of the green-CI read's shell step
 ```
 
 ## Licence and security

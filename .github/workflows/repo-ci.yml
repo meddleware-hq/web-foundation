@@ -43,7 +43,7 @@ jobs:
       - name: Dependency tree is valid (peer ranges satisfied)
         run: npm ls --all >/dev/null
 
-      # High and critical advisories fail unless .github/audit-allowlist.json accepts them with a reason and an expiry (an empty list today). One lockfile, one audit.
+      # High and critical advisories fail unless .github/audit-allowlist.json accepts them with a reason and an expiry (each entry says why and until when). One lockfile, one audit.
       - name: Audit dependencies
         run: npx --no-install mw-audit-gate
 

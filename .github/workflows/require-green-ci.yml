@@ -4,7 +4,8 @@
 # one release (once on the push to main, once on the tag), and GitHub Free allows only 20 concurrent hosted jobs, so the second run mostly queued. The tag is on a commit
 # CI already judged, so this workflow asks GitHub two questions about that commit and runs nothing else:
 #
-#   1. Is the tagged commit on the default branch? (A tag on a side branch is refused: nothing review-able stands behind it.)
+#   1. Is the tagged commit on the default branch? (A tag on a side branch is refused: nothing review-able stands behind it. This answer always fails the job,
+#      whatever `require` says, so neither the fallback below nor a publish job runs: a CI run on the tag would prove the checks, not that the commit was merged.)
 #   2. Has the named CI workflow a successful run for exactly this commit? (The commit hash names the content, so a green run on it is a green run of the tag.)
 #
 # A caller:
@@ -18,7 +19,8 @@
 #     with:
 #       workflow: node-ci.yml
 #
-# `require: false` makes the job report instead of fail (output `green`), so a repository with one CI workflow can run it itself when there is no green run:
+# `require: false` makes the job report a missing green run instead of failing (output `green`), so a repository with one CI workflow can run it itself when there
+# is none (a commit that is not on the default branch still fails the job, and a failed `needs` skips the fallback and everything after it):
 #
 #   ci:
 #     needs: verify
@@ -37,7 +39,7 @@ on:
         type: string
         required: true
       require:
-        description: Fail the job when there is no green run (true), or only report it in the `green` output (false).
+        description: Fail the job when there is no green run (true), or only report it in the `green` output (false). A commit that is not on the default branch fails the job either way.
         type: boolean
         default: true
     outputs:
@@ -70,21 +72,21 @@ jobs:
           green=true
           reason=""
 
-          # 1. The commit must be reachable from the default branch: `identical` is the tip, `behind` means the commit is an ancestor of it.
+          # 1. The commit must be reachable from the default branch: `identical` is the tip, `behind` means the commit is an ancestor of it. Anything else is refused
+          #    here and now, whatever REQUIRE says: with require: false the caller's fallback would run the CI on the tag and a pass would release an unmerged commit.
           branch=$(gh api "repos/${REPO}" --jq .default_branch)
           relation=$(gh api "repos/${REPO}/compare/${branch}...${SHA}" --jq .status)
           if [ "$relation" != "identical" ] && [ "$relation" != "behind" ]; then
-            green=false
-            reason="the tagged commit ${SHA} is not on ${branch} (it is ${relation} relative to it); merge it first"
+            echo "green=false" >> "$GITHUB_OUTPUT"
+            echo "::error::the tagged commit ${SHA} is not on ${branch} (it is ${relation} relative to it); merge it first, then tag the merged commit"
+            exit 1
           fi
 
-          # 2. The CI workflow must have a successful run for exactly this commit.
-          if [ "$green" = true ]; then
-            runs=$(gh api "repos/${REPO}/actions/workflows/${WORKFLOW}/runs?head_sha=${SHA}&status=success&per_page=1" --jq .total_count)
-            if [ "$runs" -lt 1 ]; then
-              green=false
-              reason="${WORKFLOW} has no successful run for ${SHA}; wait for it on ${branch}, or run it by hand on the tag (Actions, ${WORKFLOW}, Run workflow)"
-            fi
+          # 2. The CI workflow must have a successful run for exactly this commit (only this answer is the one REQUIRE may turn into a report).
+          runs=$(gh api "repos/${REPO}/actions/workflows/${WORKFLOW}/runs?head_sha=${SHA}&status=success&per_page=1" --jq .total_count)
+          if [ "$runs" -lt 1 ]; then
+            green=false
+            reason="${WORKFLOW} has no successful run for ${SHA}; wait for it on ${branch}, or run it by hand on the tag (Actions, ${WORKFLOW}, Run workflow)"
           fi
 
           echo "green=${green}" >> "$GITHUB_OUTPUT"
