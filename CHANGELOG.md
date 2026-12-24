@@ -17,3 +17,5 @@ This file records changes to the repository as a whole (its workflows, scripts a
   instead of installing it); every import in `dist/` resolves and the tarball holds the same number of files.
 - `npm-publish.yml`: the JSR job's condition is written out (`success()` and a jsr.json), so it runs only when the read proved the commit green and the package
   is on JSR; the comment says why this repository has no CI fallback job.
+- CI: the two high domutils advisories of 2026-12-24 (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr) are allow-listed until 2027-01-31: they reach only the stylelint HTML/Vue syntax through postcss-html, and the override the consumer repositories use is not applied by npm inside this workspace.
+

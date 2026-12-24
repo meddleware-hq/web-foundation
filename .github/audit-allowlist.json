@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "GHSA-42h4-gpjh-8xhf",
+    "reason": "domutils <= 4.0.2 reaches only the stylelint HTML/Vue syntax (frontend-config -> postcss-html 2.0.1 -> htmlparser2 9 -> domutils 3), development tooling that parses this repository's own files; the consumer repositories use an overrides entry (postcss-html -> htmlparser2 ^12, domutils 4.1.2), which npm does not apply inside this workspace; removed when postcss-html accepts htmlparser2 >= 12 (workspace FU-0364)",
+    "expires": "2027-01-31"
+  },
+  {
+    "id": "GHSA-67qx-9g9r-35qr",
+    "reason": "domutils <= 4.0.2 reaches only the stylelint HTML/Vue syntax (frontend-config -> postcss-html 2.0.1 -> htmlparser2 9 -> domutils 3), development tooling that parses this repository's own files; the consumer repositories use an overrides entry (postcss-html -> htmlparser2 ^12, domutils 4.1.2), which npm does not apply inside this workspace; removed when postcss-html accepts htmlparser2 >= 12 (workspace FU-0364)",
+    "expires": "2027-01-31"
+  }
+]
