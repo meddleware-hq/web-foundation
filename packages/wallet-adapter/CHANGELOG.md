@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed
+
+- `@mysten/wallet-standard` ^0.23.0 (peer and development; workspace FU-0317). 0.23 only adds the decoding of Sui protocol v146's coin
+  regulation variants; the adapter uses none of the changed types. A host must move to 0.23 together with this release: the peer range no
+  longer admits 0.22, so the release goes out in one wave with access-gate-ui, sealed-storage-ui and link-in-bio-ui.
+
 ## [0.0.29] - 2026-12-20
 
 ### Changed
