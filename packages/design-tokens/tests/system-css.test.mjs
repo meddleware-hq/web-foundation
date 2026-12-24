@@ -18,8 +18,10 @@ test('only dark-theme rules are repeated, rewritten for the system theme, and th
     :root[data-theme="dark"][data-season="winter"] { --season-accent: blue; }
     :root[data-season="winter"] { --season-accent: red; }
   `
+  // Two rules come back (the plain dark one and the seasonal dark one); the light rule and the plain seasonal rule do not.
   const rules = systemRules(css)
   assert.equal(rules.length, 2)
+  // The selector is rewritten without `.dark` (only the attribute can say "system"); the declarations are kept as they were.
   assert.match(rules[0], /^ {2}:root\[data-theme="system"\] \{\n {4}--bg: black;\n\n {4}color-scheme: dark;\n {2}\}$/)
   assert.ok(!rules[0].includes('.dark'))
   assert.match(rules[1], /:root\[data-theme="system"\]\[data-season="winter"\]/)
@@ -33,7 +35,9 @@ test('every dark declaration of the real token files appears in system.css, with
   const dark = /:root\[data-theme="dark"\],\s*:root\.dark\s*\{([^}]*)\}/.exec(tokens.replace(/\/\*[\s\S]*?\*\//g, ''))
   assert.ok(dark, 'the dark block exists')
   const names = [...dark[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])
+  // More than twenty: the block was found and read, not matched empty.
   assert.ok(names.length > 20)
+  // Every dark value reaches system.css unchanged, so the system mode looks exactly like the dark one.
   for (const [name, value] of names) assert.ok(system.includes(`${name}:`) && system.includes(value), `${name} is in system.css`)
 })
 
@@ -41,6 +45,7 @@ test('the committed system.css is what the generator produces, and the check fai
   assert.equal(readFileSync(join(root, 'src', 'system.css'), 'utf8'), buildSystemCss())
   // A scratch copy with a changed system.css: `--check` must exit 1.
   const dir = mkdtempSync(join(tmpdir(), 'tokens-system-'))
+  // Only the generator, its helper and its two inputs are copied: the check reads nothing else.
   mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true })
   mkdirSync(join(dir, 'src'))
   cpSync(join(root, 'scripts', 'build-system.mjs'), join(dir, 'scripts', 'build-system.mjs'))
